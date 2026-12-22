@@ -141,6 +141,7 @@
     if (countPill) {
       countPill.innerHTML = '<span class="section-count-dot" aria-hidden="true"></span><span>' + list.length + ' ' + noun + '</span>';
     }
+    renderSyncStatus();
 
     if (!list.length) {
       container.innerHTML =
@@ -199,12 +200,25 @@
     });
   }
 
+  function renderSyncStatus() {
+    var pill = document.getElementById('sync-status-pill');
+    if (!pill || !state) return;
+    var isDraft = Boolean(state._isLocalDraft);
+    pill.innerHTML =
+      '<span class="section-count-dot" style="background:' +
+      (isDraft ? 'var(--accent-crimson-text)' : 'var(--status-success)') +
+      ';" aria-hidden="true"></span><span>' +
+      (isDraft ? 'Local Draft (Unpublished)' : 'Synced with Repo') +
+      '</span>';
+  }
+
   function renderAllAdmin() {
     renderProfileForm();
     renderCollectionList('quizzes');
     renderCollectionList('labs');
     renderCollectionList('projects');
     renderExamForms();
+    renderSyncStatus();
   }
 
   /* ---------- Quiz Form Helpers ---------- */
@@ -458,6 +472,7 @@
       Store.updateProfile({ name: name, description: description, photo: photo })
         .then(function (nextState) {
           state = nextState;
+          renderSyncStatus();
           UI.showToast('Student profile saved.', 'success');
         })
         .catch(function (err) {
@@ -621,6 +636,7 @@
       Store.changePassword(currentPw, newPw)
         .then(function (nextState) {
           state = nextState;
+          renderSyncStatus();
           document.getElementById('password-form').reset();
           UI.showToast('Student Panel password updated.', 'success');
         })
@@ -629,19 +645,46 @@
         });
     });
 
-    // Export Backup
+    // Export GitHub Pages data/portfolio.json
     document.getElementById('export-backup-btn').addEventListener('click', function () {
-      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      var manifest = Store.buildPublishManifest(state);
+      var blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'dcit26-portfolio-backup.json';
+      a.download = 'portfolio.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      UI.showToast('Backup file downloaded.', 'success');
+      UI.showToast('Downloaded portfolio.json — replace data/portfolio.json and push.', 'success');
     });
+
+    // Sync from live data/portfolio.json
+    var syncRepoBtn = document.getElementById('sync-repo-btn');
+    if (syncRepoBtn) {
+      syncRepoBtn.addEventListener('click', function () {
+        UI.confirmAction({
+          title: 'Sync from repository manifest?',
+          message: 'This discards unpublished browser drafts and reloads the live data/portfolio.json file.',
+          confirmLabel: 'Sync From Repo'
+        }).then(function (ok) {
+          if (!ok) return;
+          Store.syncFromRepo()
+            .then(function (nextState) {
+              state = nextState;
+              resetQuizForm();
+              resetLabForm();
+              resetProjectForm();
+              renderAllAdmin();
+              UI.showToast('Synced with data/portfolio.json.', 'success');
+            })
+            .catch(function (err) {
+              UI.showToast(err.message || 'Could not sync from repository.', 'error');
+            });
+        });
+      });
+    }
 
     // Import Backup
     document.getElementById('import-backup-file').addEventListener('change', function (event) {

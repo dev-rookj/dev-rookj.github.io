@@ -14,6 +14,7 @@
   var LS_SYNC_KEY = 'dcit26_portfolio_sync_ts';
   var SESSION_AUTH_KEY = 'dcit26_student_panel_auth_v1';
   var DEFAULT_PASSWORD = 'student2026';
+  var MANIFEST_URL = 'data/portfolio.json';
 
   var ALLOCATED_UPLOAD_PATHS = {
     profile: 'uploads/profile/',
@@ -118,6 +119,8 @@
   function createDefaultState() {
     return {
       version: 1,
+      publishedAt: '2026-12-22T08:45:00Z',
+      _isLocalDraft: false,
       passwordHash: sha256(DEFAULT_PASSWORD),
       profile: {
         name: 'Miguel Santos',
@@ -242,6 +245,8 @@
 
     return {
       version: 1,
+      publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : defaults.publishedAt,
+      _isLocalDraft: Boolean(raw._isLocalDraft),
       passwordHash: typeof raw.passwordHash === 'string' && raw.passwordHash.length === 64
         ? raw.passwordHash
         : defaults.passwordHash,
@@ -346,36 +351,68 @@
     }
   }
 
-  function loadState() {
+  function fetchRepoManifest() {
+    if (window.location.protocol === 'file:' || typeof window.fetch !== 'function') {
+      return Promise.resolve(null);
+    }
+    return window.fetch(MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then(function (json) {
+        if (!json || typeof json !== 'object') return null;
+        var clean = normalizeState(json);
+        clean._isLocalDraft = false;
+        return clean;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  function loadLocalRaw() {
     if (canUseIndexedDB()) {
       return idbGet()
         .then(function (found) {
-          if (found) return normalizeState(found);
-          var lsFallback = lsGet();
-          if (lsFallback) {
-            var migrated = normalizeState(lsFallback);
-            return idbSet(migrated).then(function () { return migrated; }, function () { return migrated; });
-          }
-          var fresh = createDefaultState();
-          return idbSet(fresh).then(function () { return fresh; }, function () { return fresh; });
+          return found || lsGet() || null;
         })
         .catch(function () {
-          var fallback = lsGet();
-          return normalizeState(fallback || createDefaultState());
+          return lsGet() || null;
         });
     }
-
-    var local = lsGet();
-    if (!local) {
-      var initial = createDefaultState();
-      try { lsSet(initial); } catch (e) { /* ignore */ }
-      return Promise.resolve(initial);
-    }
-    return Promise.resolve(normalizeState(local));
+    return Promise.resolve(lsGet() || null);
   }
 
-  function saveState(state) {
+  function loadState() {
+    return Promise.all([loadLocalRaw(), fetchRepoManifest()]).then(function (pair) {
+      var localRaw = pair[0];
+      var repoState = pair[1];
+      var localState = localRaw ? normalizeState(localRaw) : null;
+
+      if (localState && localState._isLocalDraft) {
+        return localState;
+      }
+
+      if (repoState) {
+        if (!localState || (repoState.publishedAt && repoState.publishedAt !== localState.publishedAt)) {
+          return saveState(repoState, { markDraft: false }).catch(function () { return repoState; });
+        }
+        return localState;
+      }
+
+      if (localState) return localState;
+
+      var initial = createDefaultState();
+      return saveState(initial, { markDraft: false }).catch(function () { return initial; });
+    });
+  }
+
+  function saveState(state, options) {
+    options = options || {};
     var clean = normalizeState(state);
+    clean._isLocalDraft = options.markDraft !== false;
+
     if (canUseIndexedDB()) {
       return idbSet(clean)
         .then(function () {
@@ -399,6 +436,22 @@
         reject(new Error('Storage limit reached. Try a smaller image or remove unused uploads.'));
       }
     });
+  }
+
+  function syncFromRepo() {
+    return fetchRepoManifest().then(function (repoState) {
+      if (!repoState) {
+        throw new Error('Could not load data/portfolio.json (available when served via HTTP/HTTPS or GitHub Pages).');
+      }
+      return saveState(repoState, { markDraft: false });
+    });
+  }
+
+  function buildPublishManifest(state) {
+    var clean = normalizeState(state);
+    delete clean._isLocalDraft;
+    clean.publishedAt = new Date().toISOString();
+    return clean;
   }
 
   function subscribeUpdates(callback) {
@@ -601,7 +654,7 @@
 
   function resetToDefaults() {
     var fresh = createDefaultState();
-    return saveState(fresh);
+    return saveState(fresh, { markDraft: false });
   }
 
   function importBackupJson(jsonText) {
@@ -639,6 +692,8 @@
     updateExam: updateExam,
     removeExam: removeExam,
     resetToDefaults: resetToDefaults,
+    syncFromRepo: syncFromRepo,
+    buildPublishManifest: buildPublishManifest,
     importBackupJson: importBackupJson
   };
 })();

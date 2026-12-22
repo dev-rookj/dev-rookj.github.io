@@ -1,43 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Laboratory Activity 2 Interactive Component Suite cover">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Lab 2 Interactive Hover Cards and Lightbox cover">
   <defs>
-    <linearGradient id="l2Bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#191015"/>
-      <stop offset="100%" stop-color="#080607"/>
-    </linearGradient>
-    <radialGradient id="l2Glow" cx="24%" cy="22%" r="55%">
-      <stop offset="0%" stop-color="#c91d30" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#080607" stop-opacity="0"/>
-    </radialGradient>
+    <pattern id="gl2" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#261419" stroke-width="1"/>
+    </pattern>
   </defs>
-  <rect width="1200" height="750" fill="url(#l2Bg)"/>
-  <rect width="1200" height="750" fill="url(#l2Glow)"/>
+  <rect width="1200" height="750" fill="#070507"/>
+  <rect width="1200" height="750" fill="url(#gl2)"/>
 
-  <rect x="86" y="74" width="1028" height="602" rx="34" fill="#140e11" stroke="#ffe0e5" stroke-opacity="0.16" stroke-width="2"/>
-  <rect x="132" y="122" width="234" height="42" rx="21" fill="#2a181f" stroke="#df253a" stroke-width="1.5"/>
-  <text x="249" y="149" text-anchor="middle" fill="#ff5c6c" font-family="system-ui, sans-serif" font-size="18" font-weight="700">LABORATORY ACTIVITY</text>
-  <text x="1068" y="150" text-anchor="end" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="20" font-weight="600">Lab 02 • Submission</text>
+  <rect x="84" y="76" width="1044" height="608" fill="#3c0e15"/>
+  <rect x="72" y="64" width="1044" height="608" fill="#0f0c0e" stroke="#58353f" stroke-width="3"/>
+  <rect x="72" y="64" width="1044" height="52" fill="#181115" stroke="#58353f" stroke-width="2"/>
+  <rect x="96" y="82" width="16" height="16" fill="#ff4f61"/>
+  <text x="128" y="97" fill="#ff4f61" font-family="monospace" font-size="20" font-weight="700">~/LABS/LAB_02.BIN</text>
+  <text x="1090" y="97" text-anchor="end" fill="#988589" font-family="monospace" font-size="18">SUBMISSION // UI_STATES</text>
 
-  <text x="132" y="242" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="48" font-weight="800">Interactive UI &amp; Lightbox</text>
-  <text x="132" y="294" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="24">Hover transitions, accessible modal dialogs, and keyboard focus management</text>
+  <text x="116" y="206" fill="#f2ecec" font-family="monospace" font-size="44" font-weight="700">INTERACTIVE UI &amp; LIGHTBOX</text>
+  <text x="116" y="252" fill="#c5b6b9" font-family="monospace" font-size="22">&gt; 3D-flat key states, image zoom modals, and focus trapping</text>
 
-  <!-- Component Showcase Graphic -->
-  <g transform="translate(132, 356)">
-    <rect width="292" height="254" rx="26" fill="#1f151a" stroke="#ffe0e5" stroke-opacity="0.14"/>
-    <rect x="24" y="24" width="244" height="126" rx="18" fill="#2a1920"/>
-    <circle cx="146" cy="87" r="32" fill="#c91d30"/>
-    <rect x="24" y="172" width="170" height="18" rx="9" fill="#f7f1f2" opacity="0.85"/>
-    <rect x="24" y="204" width="118" height="14" rx="7" fill="#9c868b" opacity="0.6"/>
+  <g transform="translate(116, 320)">
+    <rect x="8" y="8" width="292" height="276" fill="#2c1016"/>
+    <rect width="292" height="276" fill="#151014" stroke="#58353f" stroke-width="2"/>
+    <rect x="22" y="22" width="248" height="136" fill="#090709" stroke="#3a262d" stroke-width="2"/>
+    <rect x="116" y="60" width="60" height="60" fill="#c61a2d"/>
+    <rect x="22" y="180" width="180" height="20" fill="#f2ecec"/>
+    <rect x="22" y="218" width="126" height="16" fill="#58353f"/>
 
-    <rect x="322" y="0" width="292" height="254" rx="26" fill="#24171d" stroke="#df253a" stroke-opacity="0.65" stroke-width="2"/>
-    <rect x="346" y="24" width="244" height="126" rx="18" fill="#361922"/>
-    <rect x="406" y="68" width="124" height="38" rx="19" fill="#c91d30"/>
-    <rect x="346" y="172" width="196" height="18" rx="9" fill="#f7f1f2"/>
-    <rect x="346" y="204" width="140" height="14" rx="7" fill="#ff5c6c"/>
+    <!-- Active Elevated Card -->
+    <rect x="344" y="4" width="292" height="276" fill="#6b0f1b"/>
+    <rect x="330" y="-10" width="292" height="276" fill="#1b1216" stroke="#ff4f61" stroke-width="3"/>
+    <rect x="352" y="12" width="248" height="136" fill="#090709" stroke="#c61a2d" stroke-width="2"/>
+    <rect x="414" y="60" width="124" height="40" fill="#c61a2d"/>
+    <text x="476" y="86" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="18" font-weight="700">[ZOOM]</text>
+    <rect x="352" y="170" width="204" height="20" fill="#f2ecec"/>
+    <rect x="352" y="208" width="144" height="16" fill="#ff4f61"/>
 
-    <rect x="644" y="0" width="292" height="254" rx="26" fill="#1f151a" stroke="#ffe0e5" stroke-opacity="0.14"/>
-    <rect x="668" y="24" width="244" height="126" rx="18" fill="#2a1920"/>
-    <rect x="720" y="76" width="140" height="22" rx="11" fill="#462b34"/>
-    <rect x="668" y="172" width="160" height="18" rx="9" fill="#f7f1f2" opacity="0.85"/>
-    <rect x="668" y="204" width="108" height="14" rx="7" fill="#9c868b" opacity="0.6"/>
+    <rect x="672" y="8" width="292" height="276" fill="#2c1016"/>
+    <rect x="664" y="0" width="292" height="276" fill="#151014" stroke="#58353f" stroke-width="2"/>
+    <rect x="686" y="22" width="248" height="136" fill="#090709" stroke="#3a262d" stroke-width="2"/>
+    <rect x="740" y="76" width="140" height="26" fill="#3a262d"/>
+    <rect x="686" y="180" width="166" height="20" fill="#f2ecec"/>
+    <rect x="686" y="218" width="112" height="16" fill="#58353f"/>
   </g>
 </svg>

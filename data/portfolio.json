@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "publishedAt": "2026-12-22T08:45:00Z",
+  "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
+  "profile": {
+    "name": "Miguel Santos",
+    "description": "Computer Science undergraduate documenting coursework for DCIT 26 (Application Development & Emerging Technologies). Focused on clean front-end engineering, responsive interface layout, and structured web architecture.",
+    "photo": "assets/profile-avatar.svg"
+  },
+  "quizzes": [
+    {
+      "id": "quiz-01",
+      "title": "Quiz 1: Semantic HTML & CSS Cascade",
+      "date": "2026-09-18",
+      "image": "assets/quiz-html-css.svg"
+    },
+    {
+      "id": "quiz-02",
+      "title": "Quiz 2: JavaScript DOM & Event Delegation",
+      "date": "2026-10-02",
+      "image": "assets/quiz-js-dom.svg"
+    },
+    {
+      "id": "quiz-03",
+      "title": "Quiz 3: Responsive Grids & Breakpoints",
+      "date": "2026-10-16",
+      "image": "assets/quiz-responsive.svg"
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-01",
+      "title": "Lab 1: Semantic Portfolio Wireframe",
+      "date": "2026-09-25",
+      "image": "assets/lab-semantic-layout.svg"
+    },
+    {
+      "id": "lab-02",
+      "title": "Lab 2: Interactive Hover Cards & Lightbox",
+      "date": "2026-10-09",
+      "image": "assets/lab-interactive-ui.svg"
+    },
+    {
+      "id": "lab-03",
+      "title": "Lab 3: Client-Side Storage CRUD Module",
+      "date": "2026-10-23",
+      "image": "assets/lab-storage-crud.svg"
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-01",
+      "title": "Coursework Portfolio Web App",
+      "description": "Responsive HTML, CSS, and JavaScript student portfolio featuring click-to-zoom previews and a password-protected Student Panel.",
+      "date": "2026-11-04",
+      "image": "assets/project-portfolio-site.svg",
+      "fileUrl": ""
+    },
+    {
+      "id": "proj-02",
+      "title": "Study Schedule & Task Board",
+      "description": "Offline-first student Kanban tracker built to organize lab submissions, quiz reviews, and exam milestones.",
+      "date": "2026-11-18",
+      "image": "assets/project-task-tracker.svg",
+      "fileUrl": ""
+    }
+  ],
+  "exams": {
+    "midterms": {
+      "date": "2026-10-30",
+      "image": "assets/exam-midterms.svg"
+    },
+    "finals": null
+  }
+}

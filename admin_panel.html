@@ -7,7 +7,7 @@
   <title>Student Panel — Portfolio Administration</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Martian+Mono:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -21,14 +21,14 @@
   <section class="auth-screen" id="auth-screen" aria-labelledby="auth-heading">
     <div class="auth-card">
       <div class="auth-head">
-        <span class="auth-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="3"/>
+        <h1 class="auth-title" id="auth-heading">
+          <svg class="auth-title-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="0"/>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
           </svg>
-        </span>
-        <h1 class="auth-title" id="auth-heading">Student Panel</h1>
-        <p class="auth-copy">Enter your student password to manage profile details, quizzes, laboratory activities, and major examinations.</p>
+          <span>Student Panel</span>
+        </h1>
+        <p class="auth-copy">Enter your student password to manage profile details, quizzes, laboratory activities, projects, and major examinations.</p>
       </div>
 
       <form class="form-stack" id="login-form" novalidate>
@@ -87,7 +87,7 @@
           <button type="button" class="nav-tab" data-admin-tab="labs"><span>Labs</span></button>
           <button type="button" class="nav-tab" data-admin-tab="projects"><span>Projects</span></button>
           <button type="button" class="nav-tab" data-admin-tab="exams"><span>Major Exams</span></button>
-          <button type="button" class="nav-tab" data-admin-tab="security"><span>Password</span></button>
+          <button type="button" class="nav-tab" data-admin-tab="security"><span>Publish</span></button>
         </nav>
 
         <div class="admin-header-actions">
@@ -132,7 +132,7 @@
         <button type="button" class="nav-tab" data-admin-tab="labs"><span>Laboratory Activities</span></button>
         <button type="button" class="nav-tab" data-admin-tab="projects"><span>Projects</span></button>
         <button type="button" class="nav-tab" data-admin-tab="exams"><span>Major Exams</span></button>
-        <button type="button" class="nav-tab" data-admin-tab="security"><span>Password &amp; Backup</span></button>
+        <button type="button" class="nav-tab" data-admin-tab="security"><span>Password &amp; Publish</span></button>
       </nav>
 
       <div class="sidebar-foot">
@@ -464,13 +464,17 @@
         </div>
       </section>
 
-      <!-- TAB 5: PASSWORD & BACKUP -->
+      <!-- TAB 6: PASSWORD & GITHUB PAGES PUBLISH -->
       <section class="view-section" id="admin-view-security" aria-labelledby="admin-security-heading">
         <div class="section-header">
           <div>
-            <h1 class="section-heading" id="admin-security-heading">Password &amp; Portfolio Backup</h1>
-            <p class="section-subcopy">Change your Student Panel password or export a backup file to transfer your portfolio data between browsers.</p>
+            <h1 class="section-heading" id="admin-security-heading">Password &amp; GitHub Pages Publish</h1>
+            <p class="section-subcopy">Change your Student Panel password or export <code>data/portfolio.json</code> to publish edits live on <code>dev-rookj.github.io</code>.</p>
           </div>
+          <span class="section-count-pill" id="sync-status-pill">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>Synced with Repo</span>
+          </span>
         </div>
 
         <div class="admin-exams-grid">
@@ -525,14 +529,20 @@
           </form>
 
           <div class="admin-panel-card form-stack">
-            <h2 class="admin-card-title">Local Data Backup</h2>
-            <p class="section-subcopy">Because this portfolio runs purely on HTML, CSS, and JavaScript without a server, you can export your records as a JSON file to keep a copy or restore on another device.</p>
+            <h2 class="admin-card-title">GitHub Pages Publishing</h2>
+            <p class="section-subcopy">Edits save immediately in your browser as a local draft. To publish permanently for all visitors on <code>dev-rookj.github.io</code>:</p>
+            <ol class="publish-steps">
+              <li>Place uploaded images or deliverables inside <code>uploads/profile/</code>, <code>uploads/quizzes/</code>, <code>uploads/labs/</code>, <code>uploads/projects/</code>, or <code>uploads/exams/</code>.</li>
+              <li>Click <strong>Export data/portfolio.json</strong> below and replace <code>data/portfolio.json</code> in the repository.</li>
+              <li>Commit and push to <code>main</code> so GitHub Pages deploys your update live.</li>
+            </ol>
 
             <div class="utility-row">
-              <button type="button" class="btn btn-secondary" id="export-backup-btn">Export Backup (.json)</button>
+              <button type="button" class="btn btn-primary" id="export-backup-btn">Export data/portfolio.json</button>
+              <button type="button" class="btn btn-secondary" id="sync-repo-btn">Sync From Repo</button>
               <label class="btn btn-secondary" style="cursor:pointer;">
                 <input type="file" id="import-backup-file" accept="application/json,.json" hidden>
-                <span>Import Backup</span>
+                <span>Import JSON</span>
               </label>
               <button type="button" class="btn btn-danger" id="reset-defaults-btn">Reset Sample Data</button>
             </div>

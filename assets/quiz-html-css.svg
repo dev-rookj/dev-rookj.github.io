@@ -1,52 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Quiz 1 Semantic HTML and CSS Architecture cover sheet">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Quiz 1 Semantic HTML and CSS Cascade cover">
   <defs>
-    <linearGradient id="q1Bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#191014"/>
-      <stop offset="100%" stop-color="#0b080a"/>
-    </linearGradient>
-    <radialGradient id="q1Glow" cx="85%" cy="18%" r="55%">
-      <stop offset="0%" stop-color="#c91d30" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#0b080a" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="q1Grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    <pattern id="g1" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#261419" stroke-width="1"/>
     </pattern>
   </defs>
-  <rect width="1200" height="750" fill="url(#q1Bg)"/>
-  <rect width="1200" height="750" fill="url(#q1Grid)"/>
-  <rect width="1200" height="750" fill="url(#q1Glow)"/>
+  <rect width="1200" height="750" fill="#070507"/>
+  <rect width="1200" height="750" fill="url(#g1)"/>
 
-  <!-- Document Sheet Mockup -->
-  <rect x="86" y="74" width="1028" height="602" rx="34" fill="#140e11" stroke="#ffe0e5" stroke-opacity="0.16" stroke-width="2"/>
-  <!-- Top Header Strip -->
-  <rect x="132" y="122" width="176" height="42" rx="21" fill="#c91d30"/>
-  <text x="220" y="149" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="18" font-weight="700">QUIZ RECORD</text>
-  <text x="1068" y="150" text-anchor="end" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="20" font-weight="600">DCIT 26 • Web Systems</text>
+  <!-- 3D-Flat Terminal Window -->
+  <rect x="84" y="76" width="1044" height="608" fill="#460c14"/>
+  <rect x="72" y="64" width="1044" height="608" fill="#0f0c0e" stroke="#c61a2d" stroke-width="3"/>
+  <rect x="72" y="64" width="1044" height="52" fill="#181115" stroke="#c61a2d" stroke-width="2"/>
+  <rect x="96" y="82" width="16" height="16" fill="#c61a2d"/>
+  <text x="128" y="97" fill="#ff4f61" font-family="monospace" font-size="20" font-weight="700">~/QUIZZES/QUIZ_01.LOG</text>
+  <text x="1090" y="97" text-anchor="end" fill="#988589" font-family="monospace" font-size="18">DCIT_26 // SCORE: 19/20</text>
 
-  <!-- Title -->
-  <text x="132" y="242" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="48" font-weight="800">Semantic HTML &amp; CSS</text>
-  <text x="132" y="294" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="24">Document landmarks, specificity cascade, and box model fundamentals</text>
+  <text x="116" y="206" fill="#f2ecec" font-family="monospace" font-size="44" font-weight="700">SEMANTIC HTML &amp; CSS</text>
+  <text x="116" y="252" fill="#c5b6b9" font-family="monospace" font-size="22">&gt; Document landmarks, cascade specificity, and box model</text>
 
-  <!-- Visual Answer Breakdown Blocks -->
-  <g transform="translate(132, 356)">
-    <rect width="440" height="256" rx="24" fill="#1d1418" stroke="#ffe0e5" stroke-opacity="0.1"/>
-    <text x="28" y="46" fill="#ff5c6c" font-family="monospace" font-size="18" font-weight="700">&lt;main&gt; &lt;article&gt; &lt;nav&gt;</text>
-    <rect x="28" y="72" width="384" height="16" rx="8" fill="#2c1e24"/>
-    <rect x="28" y="72" width="340" height="16" rx="8" fill="#c91d30"/>
-    <rect x="28" y="114" width="384" height="16" rx="8" fill="#2c1e24"/>
-    <rect x="28" y="114" width="368" height="16" rx="8" fill="#c91d30" opacity="0.82"/>
-    <rect x="28" y="156" width="384" height="16" rx="8" fill="#2c1e24"/>
-    <rect x="28" y="156" width="310" height="16" rx="8" fill="#c91d30" opacity="0.65"/>
-    <text x="28" y="220" fill="#9c868b" font-family="system-ui, sans-serif" font-size="17">20-item written &amp; code trace assessment</text>
-  </g>
+  <!-- 3D-Flat Bar Telemetry Panel -->
+  <rect x="124" y="316" width="520" height="296" fill="#2c1016"/>
+  <rect x="116" y="308" width="520" height="296" fill="#151014" stroke="#58353f" stroke-width="2"/>
+  <text x="144" y="352" fill="#ff4f61" font-family="monospace" font-size="19" font-weight="700">&lt;header&gt; &lt;main&gt; &lt;article&gt;</text>
+  <rect x="144" y="384" width="460" height="22" fill="#24181d"/>
+  <rect x="144" y="384" width="430" height="22" fill="#c61a2d"/>
+  <rect x="144" y="434" width="460" height="22" fill="#24181d"/>
+  <rect x="144" y="434" width="445" height="22" fill="#c61a2d"/>
+  <rect x="144" y="484" width="460" height="22" fill="#24181d"/>
+  <rect x="144" y="484" width="388" height="22" fill="#9e1323"/>
+  <text x="144" y="564" fill="#988589" font-family="monospace" font-size="17">STATUS: WRITTEN_AND_TRACE_PASSED</text>
 
-  <g transform="translate(604, 356)">
-    <rect width="464" height="256" rx="24" fill="#1d1418" stroke="#ffe0e5" stroke-opacity="0.1"/>
-    <circle cx="116" cy="128" r="68" fill="none" stroke="#2f2026" stroke-width="14"/>
-    <circle cx="116" cy="128" r="68" fill="none" stroke="#df253a" stroke-width="14" stroke-dasharray="395 428" stroke-linecap="round" transform="rotate(-90 116 128)"/>
-    <text x="116" y="138" text-anchor="middle" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="34" font-weight="800">19/20</text>
-    <text x="220" y="108" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="24" font-weight="700">Verified Sheet</text>
-    <text x="220" y="142" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="18">HTML5 Semantics</text>
-    <text x="220" y="170" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="18">CSS Selectors &amp; Flex</text>
-  </g>
+  <!-- Score Slab -->
+  <rect x="684" y="316" width="396" height="296" fill="#460c14"/>
+  <rect x="676" y="308" width="396" height="296" fill="#151014" stroke="#c61a2d" stroke-width="2"/>
+  <text x="874" y="446" text-anchor="middle" fill="#f2ecec" font-family="monospace" font-size="78" font-weight="700">19/20</text>
+  <rect x="752" y="492" width="244" height="44" fill="#c61a2d"/>
+  <text x="874" y="521" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="20" font-weight="700">[VERIFIED_RECORD]</text>
 </svg>

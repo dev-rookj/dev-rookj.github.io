@@ -1,41 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Laboratory Activity 3 Client-Side CRUD Storage cover">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Lab 3 Client-Side Storage CRUD Module cover">
   <defs>
-    <linearGradient id="l3Bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#170f13"/>
-      <stop offset="100%" stop-color="#090608"/>
-    </linearGradient>
-    <radialGradient id="l3Glow" cx="76%" cy="24%" r="55%">
-      <stop offset="0%" stop-color="#c91d30" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#090608" stop-opacity="0"/>
-    </radialGradient>
+    <pattern id="gl3" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#261419" stroke-width="1"/>
+    </pattern>
   </defs>
-  <rect width="1200" height="750" fill="url(#l3Bg)"/>
-  <rect width="1200" height="750" fill="url(#l3Glow)"/>
+  <rect width="1200" height="750" fill="#070507"/>
+  <rect width="1200" height="750" fill="url(#gl3)"/>
 
-  <rect x="86" y="74" width="1028" height="602" rx="34" fill="#140e11" stroke="#ffe0e5" stroke-opacity="0.16" stroke-width="2"/>
-  <rect x="132" y="122" width="234" height="42" rx="21" fill="#2a181f" stroke="#df253a" stroke-width="1.5"/>
-  <text x="249" y="149" text-anchor="middle" fill="#ff5c6c" font-family="system-ui, sans-serif" font-size="18" font-weight="700">LABORATORY ACTIVITY</text>
-  <text x="1068" y="150" text-anchor="end" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="20" font-weight="600">Lab 03 • Submission</text>
+  <rect x="84" y="76" width="1044" height="608" fill="#3c0e15"/>
+  <rect x="72" y="64" width="1044" height="608" fill="#0f0c0e" stroke="#58353f" stroke-width="3"/>
+  <rect x="72" y="64" width="1044" height="52" fill="#181115" stroke="#58353f" stroke-width="2"/>
+  <rect x="96" y="82" width="16" height="16" fill="#ff4f61"/>
+  <text x="128" y="97" fill="#ff4f61" font-family="monospace" font-size="20" font-weight="700">~/LABS/LAB_03.BIN</text>
+  <text x="1090" y="97" text-anchor="end" fill="#988589" font-family="monospace" font-size="18">SUBMISSION // DATA_STORE</text>
 
-  <text x="132" y="242" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="48" font-weight="800">Client-Side Storage &amp; CRUD</text>
-  <text x="132" y="294" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="24">Zero-backend persistence using IndexedDB, LocalStorage, and JSON state</text>
+  <text x="116" y="206" fill="#f2ecec" font-family="monospace" font-size="44" font-weight="700">STATIC STORAGE &amp; CRUD</text>
+  <text x="116" y="252" fill="#c5b6b9" font-family="monospace" font-size="22">&gt; JSON manifest, IndexedDB cache, and GitHub Pages sync</text>
 
-  <!-- Data Node Flow -->
-  <g transform="translate(132, 376)">
-    <rect x="0" y="20" width="250" height="190" rx="26" fill="#1f151a" stroke="#ffe0e5" stroke-opacity="0.15"/>
-    <text x="125" y="108" text-anchor="middle" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="24" font-weight="700">Create / Edit</text>
-    <text x="125" y="142" text-anchor="middle" fill="#9c868b" font-family="system-ui, sans-serif" font-size="17">Form Input &amp; Upload</text>
+  <g transform="translate(116, 344)">
+    <rect x="8" y="28" width="260" height="200" fill="#2c1016"/>
+    <rect x="0" y="20" width="260" height="200" fill="#151014" stroke="#58353f" stroke-width="2"/>
+    <text x="130" y="114" text-anchor="middle" fill="#f2ecec" font-family="monospace" font-size="24" font-weight="700">CRUD_INPUT</text>
+    <text x="130" y="148" text-anchor="middle" fill="#988589" font-family="monospace" font-size="16">uploads/* + form</text>
 
-    <path d="M 270 115 L 330 115" stroke="#df253a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="274" y1="120" x2="334" y2="120" stroke="#c61a2d" stroke-width="4"/>
 
-    <rect x="344" y="0" width="250" height="230" rx="30" fill="#28161d" stroke="#df253a" stroke-width="2"/>
-    <text x="469" y="106" text-anchor="middle" fill="#ff5c6c" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Local Store</text>
-    <text x="469" y="142" text-anchor="middle" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="17">IndexedDB + Fallback</text>
+    <rect x="358" y="8" width="260" height="240" fill="#5e0d17"/>
+    <rect x="348" y="0" width="260" height="240" fill="#1b1216" stroke="#ff4f61" stroke-width="3"/>
+    <text x="478" y="112" text-anchor="middle" fill="#ff4f61" font-family="monospace" font-size="24" font-weight="700">PORTFOLIO.JSON</text>
+    <text x="478" y="148" text-anchor="middle" fill="#c5b6b9" font-family="monospace" font-size="16">IndexedDB + Repo</text>
 
-    <path d="M 614 115 L 674 115" stroke="#df253a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="622" y1="120" x2="682" y2="120" stroke="#c61a2d" stroke-width="4"/>
 
-    <rect x="686" y="20" width="250" height="190" rx="26" fill="#1f151a" stroke="#ffe0e5" stroke-opacity="0.15"/>
-    <text x="811" y="108" text-anchor="middle" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="24" font-weight="700">Live Render</text>
-    <text x="811" y="142" text-anchor="middle" fill="#9c868b" font-family="system-ui, sans-serif" font-size="17">Instant Portfolio Sync</text>
+    <rect x="704" y="28" width="260" height="200" fill="#2c1016"/>
+    <rect x="696" y="20" width="260" height="200" fill="#151014" stroke="#58353f" stroke-width="2"/>
+    <text x="826" y="114" text-anchor="middle" fill="#f2ecec" font-family="monospace" font-size="24" font-weight="700">GH_PAGES</text>
+    <text x="826" y="148" text-anchor="middle" fill="#988589" font-family="monospace" font-size="16">Live Static Render</text>
   </g>
 </svg>

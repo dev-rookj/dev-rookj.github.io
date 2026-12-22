@@ -1,67 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Student profile portrait illustration">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Student profile portrait terminal illustration">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1d1115"/>
-      <stop offset="55%" stop-color="#110b0e"/>
-      <stop offset="100%" stop-color="#090607"/>
-    </linearGradient>
-    <radialGradient id="crimsonWash" cx="72%" cy="22%" r="58%">
-      <stop offset="0%" stop-color="#c91d30" stop-opacity="0.34"/>
-      <stop offset="65%" stop-color="#8c1220" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#090607" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="jacketGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2a1d22"/>
-      <stop offset="100%" stop-color="#140d10"/>
-    </linearGradient>
-    <linearGradient id="collarAccent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#df253a"/>
-      <stop offset="100%" stop-color="#9e1424"/>
-    </linearGradient>
-    <pattern id="fineGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    <pattern id="tGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#30181e" stroke-width="1"/>
     </pattern>
   </defs>
+  <rect width="800" height="1000" fill="#080608"/>
+  <rect width="800" height="1000" fill="url(#tGrid)"/>
 
-  <rect width="800" height="1000" fill="url(#bgGrad)"/>
-  <rect width="800" height="1000" fill="url(#fineGrid)"/>
-  <rect width="800" height="1000" fill="url(#crimsonWash)"/>
+  <!-- Top Terminal Header Strip -->
+  <rect x="44" y="44" width="712" height="46" fill="#140f12" stroke="#58353f" stroke-width="2"/>
+  <rect x="62" y="61" width="12" height="12" fill="#c61a2d"/>
+  <text x="90" y="73" fill="#ff4f61" font-family="monospace" font-size="18" font-weight="700">ID://STUDENT_PROFILE.IMG</text>
+  <text x="734" y="73" text-anchor="end" fill="#988589" font-family="monospace" font-size="16">[DCIT-26]</text>
 
-  <!-- Subtle architectural framing arcs -->
-  <circle cx="400" cy="430" r="270" fill="none" stroke="#ff5c6c" stroke-opacity="0.16" stroke-width="1.5"/>
-  <circle cx="400" cy="430" r="215" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="6 10"/>
+  <!-- 3D-Flat Extruded Frame -->
+  <rect x="78" y="136" width="660" height="726" fill="#420c14"/>
+  <rect x="66" y="124" width="660" height="726" fill="#100c0f" stroke="#c61a2d" stroke-width="3"/>
 
-  <!-- Stylized Minimalist Editorial Portrait -->
-  <g transform="translate(400, 520)">
-    <!-- Shoulders / Jacket -->
-    <path d="M -250 480 C -245 310 -160 220 -72 195 L 72 195 C 160 220 245 310 250 480 Z" fill="url(#jacketGrad)" stroke="#ffdfe3" stroke-opacity="0.14" stroke-width="2"/>
-    <!-- Inner shirt & crimson lapel accent -->
-    <path d="M -52 195 L 0 288 L 52 195 Z" fill="#0d090b"/>
-    <path d="M -78 195 L -22 296 L -50 320 L -115 215 Z" fill="url(#collarAccent)" opacity="0.9"/>
-    <path d="M 78 195 L 22 296 L 50 320 L 115 215 Z" fill="url(#collarAccent)" opacity="0.72"/>
+  <!-- Geometric Tactical Crosshairs -->
+  <path d="M 96 154 L 136 154 M 96 154 L 96 194" stroke="#ff4f61" stroke-width="3"/>
+  <path d="M 696 154 L 656 154 M 696 154 L 696 194" stroke="#ff4f61" stroke-width="3"/>
+  <path d="M 96 820 L 136 820 M 96 820 L 96 780" stroke="#ff4f61" stroke-width="3"/>
+  <path d="M 696 820 L 656 820 M 696 820 L 696 780" stroke="#ff4f61" stroke-width="3"/>
+
+  <!-- Stylized Angular 3D-Flat Operator Portrait -->
+  <g transform="translate(396, 540)">
+    <!-- Shoulders Block with 3D flat extrusion -->
+    <polygon points="-210,308 -182,162 -76,126 76,126 182,162 210,308" fill="#1b1317" stroke="#58353f" stroke-width="3"/>
+    <polygon points="-76,126 0,224 76,126" fill="#090708"/>
+    <polygon points="-92,126 -24,234 -56,254 -128,144" fill="#c61a2d"/>
+    <polygon points="92,126 24,234 56,254 128,144" fill="#8f1321"/>
 
     <!-- Neck -->
-    <rect x="-36" y="106" width="72" height="105" rx="34" fill="#d9b4a8"/>
-    <path d="M -36 140 Q 0 174 36 140 L 36 116 L -36 116 Z" fill="#b48a7e" opacity="0.45"/>
+    <rect x="-34" y="42" width="68" height="90" fill="#d9b4a8" stroke="#090708" stroke-width="2"/>
 
-    <!-- Head -->
-    <rect x="-94" y="-118" width="188" height="248" rx="92" fill="#e6c3b7"/>
-    <!-- Hair silhouette -->
-    <path d="M -98 -24 C -106 -112 -52 -156 6 -154 C 66 -152 108 -108 98 -24 C 84 -68 48 -84 -4 -84 C -48 -84 -78 -62 -98 -24 Z" fill="#171013"/>
-    <!-- Minimalist glasses -->
-    <g stroke="#22171b" stroke-width="4.5" fill="none">
-      <rect x="-66" y="-16" width="54" height="36" rx="14" fill="#ffffff" fill-opacity="0.08"/>
-      <rect x="12" y="-16" width="54" height="36" rx="14" fill="#ffffff" fill-opacity="0.08"/>
-      <path d="M -12 0 L 12 0"/>
-    </g>
-    <!-- Subtle facial features -->
-    <circle cx="-39" cy="2" r="4.5" fill="#1c1317"/>
-    <circle cx="39" cy="2" r="4.5" fill="#1c1317"/>
-    <path d="M -20 56 Q 0 70 20 56" fill="none" stroke="#9d6d63" stroke-width="4" stroke-linecap="round"/>
+    <!-- Head Angular Slab -->
+    <rect x="-86" y="-164" width="172" height="218" fill="#e6c3b7" stroke="#090708" stroke-width="3"/>
+    <!-- Angular Hair Cap -->
+    <polygon points="-92,-88 -92,-182 92,-182 92,-88 64,-128 -64,-128" fill="#120d10"/>
+    <!-- Sharp Square Glasses -->
+    <rect x="-66" y="-76" width="54" height="34" fill="#0a0709" fill-opacity="0.22" stroke="#140e11" stroke-width="5"/>
+    <rect x="12" y="-76" width="54" height="34" fill="#0a0709" fill-opacity="0.22" stroke="#140e11" stroke-width="5"/>
+    <line x1="-12" y1="-59" x2="12" y2="-59" stroke="#140e11" stroke-width="5"/>
+    <rect x="-43" y="-63" width="8" height="8" fill="#120c0f"/>
+    <rect x="35" y="-63" width="8" height="8" fill="#120c0f"/>
+    <line x1="-22" y1="8" x2="22" y2="8" stroke="#8a5d54" stroke-width="4"/>
   </g>
 
-  <!-- Subtle bottom caption strip -->
-  <rect x="52" y="886" width="212" height="44" rx="22" fill="#140e11" fill-opacity="0.88" stroke="#ffdfe3" stroke-opacity="0.16"/>
-  <circle cx="78" cy="908" r="5" fill="#df253a"/>
-  <text x="96" y="914" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0.02em">DCIT 26 Student</text>
+  <!-- Bottom Data Plate -->
+  <rect x="52" y="892" width="704" height="58" fill="#3a0b12"/>
+  <rect x="44" y="884" width="704" height="58" fill="#140f12" stroke="#c61a2d" stroke-width="2"/>
+  <text x="68" y="920" fill="#f2ecec" font-family="monospace" font-size="20" font-weight="700">&gt; ROLE: BSCS_STUDENT // WEB_SYS</text>
+  <text x="724" y="920" text-anchor="end" fill="#2dd47b" font-family="monospace" font-size="18" font-weight="700">[VERIFIED]</text>
 </svg>

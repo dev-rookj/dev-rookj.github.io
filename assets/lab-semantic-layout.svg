@@ -1,38 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Laboratory Activity 1 Semantic Portfolio Wireframe cover">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Lab 1 Semantic Portfolio Wireframe cover">
   <defs>
-    <linearGradient id="l1Bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1c1116"/>
-      <stop offset="100%" stop-color="#090608"/>
-    </linearGradient>
-    <radialGradient id="l1Glow" cx="80%" cy="80%" r="55%">
-      <stop offset="0%" stop-color="#c91d30" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#090608" stop-opacity="0"/>
-    </radialGradient>
+    <pattern id="gl1" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#261419" stroke-width="1"/>
+    </pattern>
   </defs>
-  <rect width="1200" height="750" fill="url(#l1Bg)"/>
-  <rect width="1200" height="750" fill="url(#l1Glow)"/>
+  <rect width="1200" height="750" fill="#070507"/>
+  <rect width="1200" height="750" fill="url(#gl1)"/>
 
-  <rect x="86" y="74" width="1028" height="602" rx="34" fill="#140e11" stroke="#ffe0e5" stroke-opacity="0.16" stroke-width="2"/>
-  <rect x="132" y="122" width="234" height="42" rx="21" fill="#2a181f" stroke="#df253a" stroke-width="1.5"/>
-  <text x="249" y="149" text-anchor="middle" fill="#ff5c6c" font-family="system-ui, sans-serif" font-size="18" font-weight="700">LABORATORY ACTIVITY</text>
-  <text x="1068" y="150" text-anchor="end" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="20" font-weight="600">Lab 01 • Submission</text>
+  <rect x="84" y="76" width="1044" height="608" fill="#3c0e15"/>
+  <rect x="72" y="64" width="1044" height="608" fill="#0f0c0e" stroke="#58353f" stroke-width="3"/>
+  <rect x="72" y="64" width="1044" height="52" fill="#181115" stroke="#58353f" stroke-width="2"/>
+  <rect x="96" y="82" width="16" height="16" fill="#ff4f61"/>
+  <text x="128" y="97" fill="#ff4f61" font-family="monospace" font-size="20" font-weight="700">~/LABS/LAB_01.BIN</text>
+  <text x="1090" y="97" text-anchor="end" fill="#988589" font-family="monospace" font-size="18">SUBMISSION // WIREFRAME</text>
 
-  <text x="132" y="242" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="48" font-weight="800">Semantic Page Architecture</text>
-  <text x="132" y="294" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="24">Structured HTML5 document hierarchy with accessible navigation</text>
+  <text x="116" y="206" fill="#f2ecec" font-family="monospace" font-size="44" font-weight="700">SEMANTIC ARCHITECTURE</text>
+  <text x="116" y="252" fill="#c5b6b9" font-family="monospace" font-size="22">&gt; Landmarks, keyboard navigation, and document hierarchy</text>
 
-  <!-- Wireframe Diagram -->
-  <g transform="translate(132, 350)">
-    <rect width="936" height="58" rx="29" fill="#1e1519" stroke="#ffe0e5" stroke-opacity="0.14"/>
-    <rect x="22" y="16" width="110" height="26" rx="13" fill="#c91d30"/>
-    <rect x="650" y="16" width="76" height="26" rx="13" fill="#2f2127"/>
-    <rect x="742" y="16" width="76" height="26" rx="13" fill="#2f2127"/>
-    <rect x="834" y="16" width="76" height="26" rx="13" fill="#2f2127"/>
+  <g transform="translate(116, 314)">
+    <rect x="8" y="8" width="956" height="58" fill="#321016"/>
+    <rect width="956" height="58" fill="#181115" stroke="#58353f" stroke-width="2"/>
+    <rect x="20" y="15" width="140" height="28" fill="#c61a2d"/>
+    <rect x="650" y="15" width="84" height="28" fill="#2d1e24"/>
+    <rect x="748" y="15" width="84" height="28" fill="#2d1e24"/>
+    <rect x="846" y="15" width="84" height="28" fill="#2d1e24"/>
 
-    <rect x="0" y="82" width="320" height="184" rx="24" fill="#1e1519" stroke="#df253a" stroke-opacity="0.4"/>
-    <rect x="348" y="82" width="588" height="184" rx="24" fill="#1e1519" stroke="#ffe0e5" stroke-opacity="0.12"/>
-    <rect x="380" y="116" width="290" height="24" rx="12" fill="#f7f1f2" opacity="0.88"/>
-    <rect x="380" y="158" width="490" height="16" rx="8" fill="#cbb9bd" opacity="0.35"/>
-    <rect x="380" y="188" width="420" height="16" rx="8" fill="#cbb9bd" opacity="0.25"/>
-    <rect x="380" y="220" width="144" height="26" rx="13" fill="#c91d30"/>
+    <rect x="8" y="94" width="320" height="206" fill="#460c14"/>
+    <rect x="0" y="86" width="320" height="206" fill="#151014" stroke="#c61a2d" stroke-width="2"/>
+
+    <rect x="356" y="94" width="608" height="206" fill="#2c1016"/>
+    <rect x="348" y="86" width="608" height="206" fill="#151014" stroke="#58353f" stroke-width="2"/>
+    <rect x="382" y="122" width="320" height="26" fill="#f2ecec"/>
+    <rect x="382" y="168" width="520" height="16" fill="#58353f"/>
+    <rect x="382" y="198" width="440" height="16" fill="#3a262d"/>
+    <rect x="382" y="236" width="168" height="32" fill="#c61a2d"/>
   </g>
 </svg>
