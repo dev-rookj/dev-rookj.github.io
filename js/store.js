@@ -729,7 +729,9 @@
     function queueAssetIfDataUrl(holder, prop, folder, baseName) {
       var parsed = parseDataUrlAsset(holder[prop]);
       if (!parsed) return;
-      var targetPath = folder + sanitizeSlug(baseName, 'upload') + '-' + stamp + '.' + parsed.ext;
+      var seq = ('00' + (uploadTasks.length + 1)).slice(-2);
+      var safeName = sanitizeSlug(baseName, 'upload').slice(0, 28);
+      var targetPath = folder + safeName + '-' + seq + '-' + stamp + '.' + parsed.ext;
       uploadTasks.push({
         path: targetPath,
         base64: parsed.base64,
@@ -753,11 +755,12 @@
 
     if (manifest.project) {
       var proj = manifest.project;
-      var pSlug = proj.title || 'project';
+      var safeProjSlug = sanitizeSlug(proj.title, 'project').slice(0, 24);
       (proj.screenshots || []).forEach(function (shot, idx) {
         var parsed = parseDataUrlAsset(shot);
         if (!parsed) return;
-        var targetPath = ALLOCATED_UPLOAD_PATHS.projects + sanitizeSlug(pSlug + '-shot-' + (idx + 1), 'shot') + '-' + stamp + '.' + parsed.ext;
+        var shotSeq = ('00' + (idx + 1)).slice(-2);
+        var targetPath = ALLOCATED_UPLOAD_PATHS.projects + safeProjSlug + '-shot-' + shotSeq + '-' + stamp + '.' + parsed.ext;
         uploadTasks.push({
           path: targetPath,
           base64: parsed.base64,
@@ -765,7 +768,8 @@
         });
       });
       (proj.documents || []).forEach(function (doc, idx) {
-        var dSlug = 'doc-' + (idx + 1) + '-' + (doc.title || 'file');
+        var docSeq = ('00' + (idx + 1)).slice(-2);
+        var dSlug = 'doc-' + docSeq + '-' + sanitizeSlug(doc.title, 'file').slice(0, 20);
         queueAssetIfDataUrl(doc, 'pdfUrl', ALLOCATED_UPLOAD_PATHS.projects, dSlug);
         queueAssetIfDataUrl(doc, 'coverImage', ALLOCATED_UPLOAD_PATHS.projects, dSlug + '-cover');
       });

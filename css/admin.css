@@ -476,6 +476,7 @@
 .shot-chip-card {
   position: relative;
   aspect-ratio: 16 / 10;
+  padding: 4px;
   background: var(--bg-inset);
   border: 2px solid var(--border-strong);
   overflow: hidden;
@@ -484,7 +485,8 @@
 .shot-chip-card img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
 }
 
 .shot-remove-btn {
