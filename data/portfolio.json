@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "publishedAt": "2026-12-22T20:13:54.533Z",
+  "publishedAt": "2026-12-22T20:16:20.567Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Tan, Jefferson Michael R.",
@@ -122,7 +122,10 @@
     ]
   },
   "exams": {
-    "midterms": null,
+    "midterms": {
+      "image": "uploads/exams/midterms-01-mxz59eu5.jpg",
+      "date": "2026-10-06"
+    },
     "finals": null
   }
 }
