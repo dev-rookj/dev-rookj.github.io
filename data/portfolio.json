@@ -1,13 +1,26 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-22T14:35:50.286Z",
+  "publishedAt": "2026-12-22T14:45:29.511Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Tan, Jefferson Michael R.",
     "description": "Computer Science undergraduate documenting coursework for DCIT 26 (Application Development & Emerging Technologies). Focused on clean front-end engineering, responsive interface layout, and structured web architecture.",
     "photo": "uploads/profile/avatar-mxyt3iq6.jpg"
   },
-  "quizzes": [],
+  "quizzes": [
+    {
+      "id": "quizzes-mxytedyq-yur7i",
+      "title": "Quiz #2",
+      "date": "2026-10-06",
+      "image": "uploads/quizzes/quizzes-mxytedyq-yur7i-mxytfxnr.jpg"
+    },
+    {
+      "id": "quizzes-mxytc9cr-20zs4",
+      "title": "Quiz #1",
+      "date": "2026-08-25",
+      "image": "uploads/quizzes/quizzes-mxytc9cr-20zs4-mxytfxnr.jpg"
+    }
+  ],
   "activities": [
     {
       "id": "act-01",
