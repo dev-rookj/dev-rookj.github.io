@@ -1,32 +1,13 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-22T09:40:00Z",
+  "publishedAt": "2026-12-22T14:35:50.286Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
-    "name": "Miguel Santos",
+    "name": "Tan, Jefferson Michael R.",
     "description": "Computer Science undergraduate documenting coursework for DCIT 26 (Application Development & Emerging Technologies). Focused on clean front-end engineering, responsive interface layout, and structured web architecture.",
-    "photo": "assets/profile-avatar.svg"
+    "photo": "uploads/profile/avatar-mxyt3iq6.jpg"
   },
-  "quizzes": [
-    {
-      "id": "quiz-01",
-      "title": "Quiz 1: Semantic HTML & CSS Cascade",
-      "date": "2026-09-18",
-      "image": "assets/quiz-html-css.svg"
-    },
-    {
-      "id": "quiz-02",
-      "title": "Quiz 2: JavaScript DOM & Event Delegation",
-      "date": "2026-10-02",
-      "image": "assets/quiz-js-dom.svg"
-    },
-    {
-      "id": "quiz-03",
-      "title": "Quiz 3: Responsive Grids & Breakpoints",
-      "date": "2026-10-16",
-      "image": "assets/quiz-responsive.svg"
-    }
-  ],
+  "quizzes": [],
   "activities": [
     {
       "id": "act-01",
@@ -81,8 +62,8 @@
   ],
   "exams": {
     "midterms": {
-      "date": "2026-10-30",
-      "image": "assets/exam-midterms.svg"
+      "image": "assets/exam-midterms.svg",
+      "date": "2026-10-30"
     },
     "finals": null
   }
