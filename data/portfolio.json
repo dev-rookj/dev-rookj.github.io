@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "publishedAt": "2026-12-22T19:47:54.658Z",
+  "publishedAt": "2026-12-22T19:52:55.179Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Tan, Jefferson Michael R.",
@@ -47,11 +47,18 @@
   ],
   "activities": [
     {
-      "id": "act-01",
-      "title": "Activity 1: Interface Critique & Accessibility Audit",
-      "date": "2026-09-21",
-      "pdfUrl": "",
-      "coverImage": "assets/activity-ui-critique.svg"
+      "id": "activities-mxz4dydc-1xdmp",
+      "title": "Activity #1: Comprehensive Report",
+      "date": "2026-09-12",
+      "pdfUrl": "uploads/activities/activities-mxz4dydc-1xdmp-01-mxz4faff.pdf",
+      "coverImage": "uploads/activities/activities-mxz4dydc-1xdmp-co-02-mxz4faff.jpg"
+    },
+    {
+      "id": "activities-mxz4f4l6-xfld7",
+      "title": "Activity #2: Interview Guide",
+      "date": "2026-09-12",
+      "pdfUrl": "uploads/activities/activities-mxz4f4l6-xfld7-03-mxz4faff.pdf",
+      "coverImage": "uploads/activities/activities-mxz4f4l6-xfld7-co-04-mxz4faff.jpg"
     }
   ],
   "project": {
