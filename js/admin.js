@@ -265,8 +265,9 @@
       } else {
         shotsBox.innerHTML = draftScreenshots.map(function (src, idx) {
           return (
-            '<div class="shot-chip-card">' +
-              '<img src="' + UI.escapeHtml(src) + '" alt="Project screenshot ' + (idx + 1) + '">' +
+            '<div class="shot-chip-card" draggable="true" data-shot-index="' + idx + '" title="Drag to reorder screenshot #' + (idx + 1) + '">' +
+              '<span class="shot-order-badge tabular-nums">#' + (idx + 1) + '</span>' +
+              '<img src="' + UI.escapeHtml(src) + '" alt="Project screenshot ' + (idx + 1) + '" draggable="false">' +
               '<button type="button" class="shot-remove-btn" data-remove-shot="' + idx + '" aria-label="Remove screenshot ' + (idx + 1) + '">' +
                 UI.ICONS.close +
               '</button>' +
@@ -288,10 +289,16 @@
             ? 'Uploaded .PDF (ready to publish)'
             : (doc.pdfUrl || 'No PDF attached');
           return (
-            '<div class="doc-row-item">' +
-              '<div class="doc-row-info">' +
-                '<span class="doc-row-title">#' + (idx + 1) + ' ' + UI.escapeHtml(doc.title) + '</span>' +
-                '<span class="doc-row-file">' + UI.escapeHtml(fileDesc) + '</span>' +
+            '<div class="doc-row-item" draggable="true" data-doc-index="' + idx + '">' +
+              '<div class="doc-row-left">' +
+                '<span class="admin-drag-handle" title="Drag to reorder">' +
+                  UI.ICONS.grip +
+                  '<span class="admin-order-index tabular-nums">#' + (idx + 1) + '</span>' +
+                '</span>' +
+                '<div class="doc-row-info">' +
+                  '<input type="text" class="doc-rename-input" data-rename-doc="' + idx + '" maxlength="120" value="' + UI.escapeHtml(doc.title) + '" aria-label="Supporting document ' + (idx + 1) + ' name">' +
+                  '<span class="doc-row-file">' + UI.escapeHtml(fileDesc) + '</span>' +
+                '</div>' +
               '</div>' +
               '<div class="admin-sort-controls">' +
                 '<button type="button" class="sort-step-btn" data-move-doc="' + idx + '" data-move-dir="-1" ' + (isFirst ? 'disabled ' : '') + 'aria-label="Move document up" title="Move earlier">' + UI.ICONS.arrowLeft + '</button>' +
@@ -549,21 +556,61 @@
       }
     });
 
-    // Drag-and-Drop Manual Sorting
+    // Inline Rename for Project Supporting Documents
+    document.addEventListener('input', function (event) {
+      var renameInput = event.target.closest('[data-rename-doc]');
+      if (!renameInput) return;
+      var idx = Number(renameInput.getAttribute('data-rename-doc'));
+      if (draftDocuments[idx]) {
+        draftDocuments[idx].title = renameInput.value;
+      }
+    });
+
+    // Drag-and-Drop Manual Sorting (Quizzes, Activities, Project Screenshots, & Supporting Docs)
     function clearDragMarkers() {
-      document.querySelectorAll('.admin-item-card.is-dragging, .admin-item-card.is-drag-over').forEach(function (el) {
+      document.querySelectorAll('.is-dragging, .is-drag-over').forEach(function (el) {
         el.classList.remove('is-dragging', 'is-drag-over');
       });
     }
 
     document.addEventListener('dragstart', function (event) {
-      var card = event.target.closest('.admin-item-card[data-sort-kind]');
-      if (!card) return;
       if (event.target.closest('button, input, textarea, a')) {
         event.preventDefault();
         return;
       }
+
+      var shotCard = event.target.closest('.shot-chip-card[data-shot-index]');
+      if (shotCard) {
+        dragContext = {
+          type: 'shot',
+          fromIndex: Number(shotCard.getAttribute('data-shot-index'))
+        };
+        shotCard.classList.add('is-dragging');
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.setData('text/plain', String(dragContext.fromIndex));
+        }
+        return;
+      }
+
+      var docRow = event.target.closest('.doc-row-item[data-doc-index]');
+      if (docRow) {
+        dragContext = {
+          type: 'doc',
+          fromIndex: Number(docRow.getAttribute('data-doc-index'))
+        };
+        docRow.classList.add('is-dragging');
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.setData('text/plain', String(dragContext.fromIndex));
+        }
+        return;
+      }
+
+      var card = event.target.closest('.admin-item-card[data-sort-kind]');
+      if (!card) return;
       dragContext = {
+        type: 'collection',
         kind: card.getAttribute('data-sort-kind'),
         fromIndex: Number(card.getAttribute('data-sort-index'))
       };
@@ -576,41 +623,93 @@
 
     document.addEventListener('dragover', function (event) {
       if (!dragContext) return;
-      var card = event.target.closest('.admin-item-card[data-sort-kind]');
-      if (!card || card.getAttribute('data-sort-kind') !== dragContext.kind) return;
+      var targetEl = null;
+      var targetIndex = -1;
+
+      if (dragContext.type === 'shot') {
+        targetEl = event.target.closest('.shot-chip-card[data-shot-index]');
+        if (!targetEl) return;
+        targetIndex = Number(targetEl.getAttribute('data-shot-index'));
+      } else if (dragContext.type === 'doc') {
+        targetEl = event.target.closest('.doc-row-item[data-doc-index]');
+        if (!targetEl) return;
+        targetIndex = Number(targetEl.getAttribute('data-doc-index'));
+      } else if (dragContext.type === 'collection') {
+        targetEl = event.target.closest('.admin-item-card[data-sort-kind]');
+        if (!targetEl || targetEl.getAttribute('data-sort-kind') !== dragContext.kind) return;
+        targetIndex = Number(targetEl.getAttribute('data-sort-index'));
+      } else {
+        return;
+      }
+
       event.preventDefault();
       if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-      document.querySelectorAll('.admin-item-card.is-drag-over').forEach(function (el) {
-        if (el !== card) el.classList.remove('is-drag-over');
+      document.querySelectorAll('.is-drag-over').forEach(function (el) {
+        if (el !== targetEl) el.classList.remove('is-drag-over');
       });
-      if (Number(card.getAttribute('data-sort-index')) !== dragContext.fromIndex) {
-        card.classList.add('is-drag-over');
+      if (targetIndex !== dragContext.fromIndex) {
+        targetEl.classList.add('is-drag-over');
       }
     });
 
     document.addEventListener('dragleave', function (event) {
-      var card = event.target.closest('.admin-item-card[data-sort-kind]');
-      if (card && !card.contains(event.relatedTarget)) {
-        card.classList.remove('is-drag-over');
+      var targetEl = event.target.closest('.admin-item-card[data-sort-kind], .shot-chip-card[data-shot-index], .doc-row-item[data-doc-index]');
+      if (targetEl && !targetEl.contains(event.relatedTarget)) {
+        targetEl.classList.remove('is-drag-over');
       }
     });
 
     document.addEventListener('drop', function (event) {
       if (!dragContext) return;
-      var card = event.target.closest('.admin-item-card[data-sort-kind]');
-      if (!card || card.getAttribute('data-sort-kind') !== dragContext.kind) return;
-      event.preventDefault();
-      var toIndex = Number(card.getAttribute('data-sort-index'));
-      var kind = dragContext.kind;
-      var fromIndex = dragContext.fromIndex;
-      dragContext = null;
-      clearDragMarkers();
-      if (fromIndex === toIndex) return;
-      Store.reorderCollection(kind, fromIndex, toIndex).then(function (nextState) {
-        state = nextState;
-        renderCollectionList(kind);
-        UI.showToast('Order updated.', 'success');
-      });
+
+      if (dragContext.type === 'shot') {
+        var shotTarget = event.target.closest('.shot-chip-card[data-shot-index]');
+        if (!shotTarget) return;
+        event.preventDefault();
+        var toShot = Number(shotTarget.getAttribute('data-shot-index'));
+        var fromShot = dragContext.fromIndex;
+        dragContext = null;
+        clearDragMarkers();
+        if (fromShot === toShot) return;
+        var movedShot = draftScreenshots.splice(fromShot, 1)[0];
+        draftScreenshots.splice(toShot, 0, movedShot);
+        renderProjectComposerLists();
+        UI.showToast('Screenshot order updated. Click Save Project Changes to apply.', 'success');
+        return;
+      }
+
+      if (dragContext.type === 'doc') {
+        var docTarget = event.target.closest('.doc-row-item[data-doc-index]');
+        if (!docTarget) return;
+        event.preventDefault();
+        var toDoc = Number(docTarget.getAttribute('data-doc-index'));
+        var fromDoc = dragContext.fromIndex;
+        dragContext = null;
+        clearDragMarkers();
+        if (fromDoc === toDoc) return;
+        var movedDoc = draftDocuments.splice(fromDoc, 1)[0];
+        draftDocuments.splice(toDoc, 0, movedDoc);
+        renderProjectComposerLists();
+        UI.showToast('Supporting document order updated. Click Save Project Changes to apply.', 'success');
+        return;
+      }
+
+      if (dragContext.type === 'collection') {
+        var card = event.target.closest('.admin-item-card[data-sort-kind]');
+        if (!card || card.getAttribute('data-sort-kind') !== dragContext.kind) return;
+        event.preventDefault();
+        var toIndex = Number(card.getAttribute('data-sort-index'));
+        var kind = dragContext.kind;
+        var fromIndex = dragContext.fromIndex;
+        dragContext = null;
+        clearDragMarkers();
+        if (fromIndex === toIndex) return;
+        Store.reorderCollection(kind, fromIndex, toIndex).then(function (nextState) {
+          state = nextState;
+          renderCollectionList(kind);
+          UI.showToast('Order updated.', 'success');
+        });
+      }
     });
 
     document.addEventListener('dragend', function () {
