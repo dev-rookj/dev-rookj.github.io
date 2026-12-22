@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "publishedAt": "2026-12-22T19:17:57.968Z",
+  "publishedAt": "2026-12-22T19:43:44.770Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Tan, Jefferson Michael R.",
@@ -84,7 +84,7 @@
       },
       {
         "id": "doc-mxz32wmu",
-        "title": "Apply SRP and OCP to the Project Output",
+        "title": "3. Apply SRP and OCP to the Project Output",
         "pdfUrl": "uploads/projects/doc-03-apply-srp-and-ocp-to-05-mxz36c7k.pdf",
         "coverImage": "uploads/projects/doc-03-apply-srp-and-ocp-to--06-mxz36c7k.jpg"
       },
