@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-22T08:45:00Z",
+  "publishedAt": "2026-12-22T09:40:00Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Miguel Santos",
@@ -25,6 +25,20 @@
       "title": "Quiz 3: Responsive Grids & Breakpoints",
       "date": "2026-10-16",
       "image": "assets/quiz-responsive.svg"
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-01",
+      "title": "Activity 1: Interface Critique & Accessibility Audit",
+      "date": "2026-09-21",
+      "image": "assets/activity-ui-critique.svg"
+    },
+    {
+      "id": "act-02",
+      "title": "Activity 2: Git Workflow & GitHub Pages Publishing",
+      "date": "2026-10-12",
+      "image": "assets/activity-git-workflow.svg"
     }
   ],
   "labs": [

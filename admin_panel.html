@@ -84,9 +84,10 @@
         <nav class="topbar-nav" aria-label="Student panel sections">
           <button type="button" class="nav-tab is-active" data-admin-tab="profile" aria-current="page"><span>Profile</span></button>
           <button type="button" class="nav-tab" data-admin-tab="quizzes"><span>Quizzes</span></button>
+          <button type="button" class="nav-tab" data-admin-tab="activities"><span>Activities</span></button>
           <button type="button" class="nav-tab" data-admin-tab="labs"><span>Labs</span></button>
           <button type="button" class="nav-tab" data-admin-tab="projects"><span>Projects</span></button>
-          <button type="button" class="nav-tab" data-admin-tab="exams"><span>Major Exams</span></button>
+          <button type="button" class="nav-tab" data-admin-tab="exams"><span>Exams</span></button>
           <button type="button" class="nav-tab" data-admin-tab="security"><span>Publish</span></button>
         </nav>
 
@@ -129,6 +130,7 @@
       <nav class="sidebar-nav" aria-label="Sidebar panel sections">
         <button type="button" class="nav-tab is-active" data-admin-tab="profile" aria-current="page"><span>Profile</span></button>
         <button type="button" class="nav-tab" data-admin-tab="quizzes"><span>Quizzes</span></button>
+        <button type="button" class="nav-tab" data-admin-tab="activities"><span>Activities</span></button>
         <button type="button" class="nav-tab" data-admin-tab="labs"><span>Laboratory Activities</span></button>
         <button type="button" class="nav-tab" data-admin-tab="projects"><span>Projects</span></button>
         <button type="button" class="nav-tab" data-admin-tab="exams"><span>Major Exams</span></button>
@@ -257,7 +259,66 @@
         </div>
       </section>
 
-      <!-- TAB 3: LABORATORY ACTIVITIES CRUD -->
+      <!-- TAB 3: ACTIVITIES CRUD -->
+      <section class="view-section" id="admin-view-activities" aria-labelledby="admin-activities-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="admin-activities-heading">Manage Activities</h1>
+            <p class="section-subcopy">Create, edit, or delete class activities displayed in the Activities grid.</p>
+          </div>
+          <span class="section-count-pill tabular-nums" id="admin-activities-count">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>0 activities</span>
+          </span>
+        </div>
+
+        <div class="admin-split">
+          <form class="admin-panel-card form-stack" id="activity-form" novalidate>
+            <div class="admin-card-head">
+              <h2 class="admin-card-title" id="activity-form-title">Add New Activity</h2>
+              <button type="button" class="btn btn-ghost" id="activity-cancel-edit" hidden>Cancel Edit</button>
+            </div>
+
+            <input type="hidden" id="activity-id">
+
+            <div class="field">
+              <label class="field-label" for="activity-title">Activity Title</label>
+              <input type="text" id="activity-title" class="input-control" required maxlength="140" placeholder="e.g. Activity 3: Flexbox Layout Drill">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="activity-date">Date Completed</label>
+              <input type="date" id="activity-date" class="input-control" required>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Cover Image</label>
+              <div class="upload-preview-box" id="activity-image-preview">
+                <span>No cover selected</span>
+              </div>
+              <label class="file-drop-label" style="margin-top:8px;">
+                <input type="file" id="activity-image-file" accept="image/*">
+                <span>Upload Cover Image</span>
+              </label>
+              <input type="text" id="activity-image-url" class="input-control" placeholder="e.g. uploads/activities/activity-01.png or image URL" aria-label="Activity cover image URL">
+              <span class="field-hint">Allocated folder: <code>uploads/activities/</code></span>
+            </div>
+
+            <div class="form-error" id="activity-error" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary" id="activity-submit-btn">Create Activity</button>
+          </form>
+
+          <div class="admin-panel-card">
+            <div class="admin-card-head">
+              <h2 class="admin-card-title">Existing Activities</h2>
+            </div>
+            <div class="admin-items-grid" id="admin-activities-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LABORATORY ACTIVITIES CRUD -->
       <section class="view-section" id="admin-view-labs" aria-labelledby="admin-labs-heading">
         <div class="section-header">
           <div>
@@ -532,7 +593,7 @@
             <h2 class="admin-card-title">GitHub Pages Publishing</h2>
             <p class="section-subcopy">Edits save immediately in your browser as a local draft. To publish permanently for all visitors on <code>dev-rookj.github.io</code>:</p>
             <ol class="publish-steps">
-              <li>Place uploaded images or deliverables inside <code>uploads/profile/</code>, <code>uploads/quizzes/</code>, <code>uploads/labs/</code>, <code>uploads/projects/</code>, or <code>uploads/exams/</code>.</li>
+              <li>Place uploaded images or deliverables inside <code>uploads/profile/</code>, <code>uploads/quizzes/</code>, <code>uploads/activities/</code>, <code>uploads/labs/</code>, <code>uploads/projects/</code>, or <code>uploads/exams/</code>.</li>
               <li>Click <strong>Export data/portfolio.json</strong> below and replace <code>data/portfolio.json</code> in the repository.</li>
               <li>Commit and push to <code>main</code> so GitHub Pages deploys your update live.</li>
             </ol>

@@ -10,10 +10,11 @@
   var Store = window.PortfolioStore;
   var UI = window.PortfolioUI;
 
-  var ADMIN_TABS = ['profile', 'quizzes', 'labs', 'projects', 'exams', 'security'];
+  var ADMIN_TABS = ['profile', 'quizzes', 'activities', 'labs', 'projects', 'exams', 'security'];
   var state = null;
   var adminSidebar = null;
   var editingQuizId = null;
+  var editingActivityId = null;
   var editingLabId = null;
   var editingProjectId = null;
 
@@ -116,24 +117,32 @@
   function renderCollectionList(kind) {
     var list = kind === 'quizzes'
       ? state.quizzes
-      : (kind === 'labs' ? state.labs : (state.projects || []));
+      : (kind === 'activities'
+        ? (state.activities || [])
+        : (kind === 'labs' ? state.labs : (state.projects || [])));
     var containerId = kind === 'quizzes'
       ? 'admin-quizzes-list'
-      : (kind === 'labs' ? 'admin-labs-list' : 'admin-projects-list');
+      : (kind === 'activities'
+        ? 'admin-activities-list'
+        : (kind === 'labs' ? 'admin-labs-list' : 'admin-projects-list'));
     var countId = kind === 'quizzes'
       ? 'admin-quizzes-count'
-      : (kind === 'labs' ? 'admin-labs-count' : 'admin-projects-count');
+      : (kind === 'activities'
+        ? 'admin-activities-count'
+        : (kind === 'labs' ? 'admin-labs-count' : 'admin-projects-count'));
     var editingId = kind === 'quizzes'
       ? editingQuizId
-      : (kind === 'labs' ? editingLabId : editingProjectId);
+      : (kind === 'activities'
+        ? editingActivityId
+        : (kind === 'labs' ? editingLabId : editingProjectId));
     var datePrefix = kind === 'quizzes'
       ? 'Taken'
       : (kind === 'labs' ? 'Submitted' : 'Completed');
     var noun = kind === 'quizzes'
       ? (list.length === 1 ? 'quiz' : 'quizzes')
-      : (kind === 'labs'
-        ? (list.length === 1 ? 'activity' : 'activities')
-        : (list.length === 1 ? 'project' : 'projects'));
+      : (kind === 'projects'
+        ? (list.length === 1 ? 'project' : 'projects')
+        : (list.length === 1 ? 'activity' : 'activities'));
 
     var container = document.getElementById(containerId);
     var countPill = document.getElementById(countId);
@@ -215,6 +224,7 @@
   function renderAllAdmin() {
     renderProfileForm();
     renderCollectionList('quizzes');
+    renderCollectionList('activities');
     renderCollectionList('labs');
     renderCollectionList('projects');
     renderExamForms();
@@ -251,6 +261,38 @@
     showError('quiz-error', '');
     renderCollectionList('quizzes');
     document.getElementById('quiz-title').focus();
+  }
+
+  /* ---------- Activity Form Helpers ---------- */
+  function resetActivityForm() {
+    editingActivityId = null;
+    document.getElementById('activity-id').value = '';
+    document.getElementById('activity-title').value = '';
+    document.getElementById('activity-date').value = '';
+    document.getElementById('activity-image-url').value = '';
+    document.getElementById('activity-form-title').textContent = 'Add New Activity';
+    document.getElementById('activity-submit-btn').textContent = 'Create Activity';
+    document.getElementById('activity-cancel-edit').hidden = true;
+    renderPreview('activity-image-preview', '', 'No cover selected');
+    showError('activity-error', '');
+    renderCollectionList('activities');
+  }
+
+  function startActivityEdit(id) {
+    var found = (state.activities || []).find(function (item) { return item.id === id; });
+    if (!found) return;
+    editingActivityId = found.id;
+    document.getElementById('activity-id').value = found.id;
+    document.getElementById('activity-title').value = found.title;
+    document.getElementById('activity-date').value = found.date;
+    document.getElementById('activity-image-url').value = found.image;
+    document.getElementById('activity-form-title').textContent = 'Edit Activity';
+    document.getElementById('activity-submit-btn').textContent = 'Save Activity Changes';
+    document.getElementById('activity-cancel-edit').hidden = false;
+    renderPreview('activity-image-preview', found.image, 'No cover selected');
+    showError('activity-error', '');
+    renderCollectionList('activities');
+    document.getElementById('activity-title').focus();
   }
 
   /* ---------- Lab Form Helpers ---------- */
@@ -400,6 +442,31 @@
         return;
       }
 
+      var editActivity = event.target.closest('[data-edit-activities]');
+      if (editActivity) {
+        startActivityEdit(editActivity.getAttribute('data-edit-activities'));
+        return;
+      }
+
+      var delActivity = event.target.closest('[data-delete-activities]');
+      if (delActivity) {
+        var aId = delActivity.getAttribute('data-delete-activities');
+        UI.confirmAction({
+          title: 'Delete activity?',
+          message: 'This activity entry will be permanently removed from your portfolio.',
+          confirmLabel: 'Delete Activity'
+        }).then(function (ok) {
+          if (!ok) return;
+          Store.deleteActivity(aId).then(function (nextState) {
+            state = nextState;
+            if (editingActivityId === aId) resetActivityForm();
+            else renderCollectionList('activities');
+            UI.showToast('Activity deleted.', 'success');
+          });
+        });
+        return;
+      }
+
       var editLab = event.target.closest('[data-edit-labs]');
       if (editLab) {
         startLabEdit(editLab.getAttribute('data-edit-labs'));
@@ -504,6 +571,33 @@
         })
         .catch(function (err) {
           showError('quiz-error', err.message || 'Could not save quiz.');
+        });
+    });
+
+    // Activity Form
+    bindImageUpload('activity-image-file', 'activity-image-url', 'activity-image-preview', 'No cover selected');
+    document.getElementById('activity-cancel-edit').addEventListener('click', resetActivityForm);
+    document.getElementById('activity-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var id = document.getElementById('activity-id').value.trim();
+      var title = document.getElementById('activity-title').value.trim();
+      var date = document.getElementById('activity-date').value.trim();
+      var image = document.getElementById('activity-image-url').value.trim();
+
+      if (!title || !date || !image) {
+        showError('activity-error', 'Please provide an activity title, date completed, and cover image.');
+        return;
+      }
+      showError('activity-error', '');
+      Store.upsertActivity({ id: id || undefined, title: title, date: date, image: image })
+        .then(function (nextState) {
+          state = nextState;
+          var wasEdit = Boolean(id);
+          resetActivityForm();
+          UI.showToast(wasEdit ? 'Activity updated.' : 'Activity added to portfolio.', 'success');
+        })
+        .catch(function (err) {
+          showError('activity-error', err.message || 'Could not save activity.');
         });
     });
 
@@ -674,6 +768,7 @@
             .then(function (nextState) {
               state = nextState;
               resetQuizForm();
+              resetActivityForm();
               resetLabForm();
               resetProjectForm();
               renderAllAdmin();

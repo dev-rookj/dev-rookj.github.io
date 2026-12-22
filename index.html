@@ -50,6 +50,14 @@
             <span>Quizzes</span>
           </button>
 
+          <button type="button" class="nav-tab" data-nav-target="activities">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 11 12 14 22 4"/>
+              <path d="M21 12v7H3V5h12"/>
+            </svg>
+            <span>Activities</span>
+          </button>
+
           <button type="button" class="nav-tab" data-nav-target="labs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 3h6"/>
@@ -127,6 +135,14 @@
           <span>Quizzes</span>
         </button>
 
+        <button type="button" class="nav-tab" data-nav-target="activities">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 11 12 14 22 4"/>
+            <path d="M21 12v7H3V5h12"/>
+          </svg>
+          <span>Activities</span>
+        </button>
+
         <button type="button" class="nav-tab" data-nav-target="labs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 3h6"/>
@@ -178,6 +194,19 @@
             <span class="directory-link-info">
               <span class="directory-link-title">Quizzes</span>
               <span class="directory-link-meta tabular-nums" id="dir-quizzes-count">0 recorded</span>
+            </span>
+            <span class="directory-link-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="directory-link" data-nav-target="activities">
+            <span class="directory-link-info">
+              <span class="directory-link-title">Activities</span>
+              <span class="directory-link-meta tabular-nums" id="dir-activities-count">0 completed</span>
             </span>
             <span class="directory-link-arrow" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -244,7 +273,23 @@
         <div class="work-grid" id="quizzes-grid"></div>
       </section>
 
-      <!-- VIEW 3: LABORATORY ACTIVITIES -->
+      <!-- VIEW 3: ACTIVITIES -->
+      <section class="view-section" id="view-activities" aria-labelledby="activities-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="activities-heading">Activities</h1>
+            <p class="section-subcopy">Completed class activities and coursework exercises. Select any cover image to inspect it up close.</p>
+          </div>
+          <span class="section-count-pill tabular-nums" id="activities-count-pill">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>0 activities</span>
+          </span>
+        </div>
+
+        <div class="work-grid" id="activities-grid"></div>
+      </section>
+
+      <!-- VIEW 4: LABORATORY ACTIVITIES -->
       <section class="view-section" id="view-labs" aria-labelledby="labs-heading">
         <div class="section-header">
           <div>

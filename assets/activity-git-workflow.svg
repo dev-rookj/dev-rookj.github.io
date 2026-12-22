@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Activity 2 Git Branching and Static Deployment cover">
+  <defs>
+    <pattern id="ga2" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#261419" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="750" fill="#070507"/>
+  <rect width="1200" height="750" fill="url(#ga2)"/>
+
+  <rect x="84" y="76" width="1044" height="608" fill="#460c14"/>
+  <rect x="72" y="64" width="1044" height="608" fill="#0f0c0e" stroke="#c61a2d" stroke-width="3"/>
+  <rect x="72" y="64" width="1044" height="52" fill="#181115" stroke="#c61a2d" stroke-width="2"/>
+  <rect x="96" y="82" width="16" height="16" fill="#ff4f61"/>
+  <text x="128" y="97" fill="#ff4f61" font-family="monospace" font-size="20" font-weight="700">~/ACTIVITIES/ACT_02.TXT</text>
+  <text x="1090" y="97" text-anchor="end" fill="#988589" font-family="monospace" font-size="18">DCIT_26 // GIT_OPS</text>
+
+  <text x="116" y="206" fill="#f2ecec" font-family="monospace" font-size="44" font-weight="700">GIT &amp; PAGES DEPLOYMENT</text>
+  <text x="116" y="252" fill="#c5b6b9" font-family="monospace" font-size="22">&gt; Version control workflow and GitHub Pages publishing</text>
+
+  <g transform="translate(116, 316)">
+    <rect x="8" y="8" width="956" height="290" fill="#2c1016"/>
+    <rect width="956" height="290" fill="#090709" stroke="#58353f" stroke-width="2"/>
+    <text x="34" y="62" fill="#ff4f61" font-family="monospace" font-size="22">$ git add -A</text>
+    <text x="34" y="114" fill="#f2ecec" font-family="monospace" font-size="22">$ git commit -m "publish coursework updates"</text>
+    <text x="34" y="166" fill="#c5b6b9" font-family="monospace" font-size="22">$ git push origin main</text>
+    <rect x="34" y="212" width="286" height="40" fill="#c61a2d"/>
+    <text x="177" y="239" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="18" font-weight="700">[DEPLOY: LIVE_HTTPS]</text>
+  </g>
+</svg>

@@ -19,6 +19,7 @@
   var ALLOCATED_UPLOAD_PATHS = {
     profile: 'uploads/profile/',
     quizzes: 'uploads/quizzes/',
+    activities: 'uploads/activities/',
     labs: 'uploads/labs/',
     projects: 'uploads/projects/',
     exams: 'uploads/exams/'
@@ -119,7 +120,7 @@
   function createDefaultState() {
     return {
       version: 1,
-      publishedAt: '2026-12-22T08:45:00Z',
+      publishedAt: '2026-12-22T09:40:00Z',
       _isLocalDraft: false,
       passwordHash: sha256(DEFAULT_PASSWORD),
       profile: {
@@ -145,6 +146,20 @@
           title: 'Quiz 3: Responsive Grids & Breakpoints',
           date: '2026-10-16',
           image: 'assets/quiz-responsive.svg'
+        }
+      ],
+      activities: [
+        {
+          id: 'act-01',
+          title: 'Activity 1: Interface Critique & Accessibility Audit',
+          date: '2026-09-21',
+          image: 'assets/activity-ui-critique.svg'
+        },
+        {
+          id: 'act-02',
+          title: 'Activity 2: Git Workflow & GitHub Pages Publishing',
+          date: '2026-10-12',
+          image: 'assets/activity-git-workflow.svg'
         }
       ],
       labs: [
@@ -256,6 +271,7 @@
         photo: typeof profile.photo === 'string' ? profile.photo : ''
       },
       quizzes: Array.isArray(raw.quizzes) ? normalizeList(raw.quizzes) : defaults.quizzes,
+      activities: Array.isArray(raw.activities) ? normalizeList(raw.activities) : defaults.activities,
       labs: Array.isArray(raw.labs) ? normalizeList(raw.labs) : defaults.labs,
       projects: Array.isArray(raw.projects) ? normalizeProjects(raw.projects) : defaults.projects,
       exams: {
@@ -685,6 +701,8 @@
     changePassword: changePassword,
     upsertQuiz: function (item) { return upsertCollectionItem('quizzes', item); },
     deleteQuiz: function (id) { return deleteCollectionItem('quizzes', id); },
+    upsertActivity: function (item) { return upsertCollectionItem('activities', item); },
+    deleteActivity: function (id) { return deleteCollectionItem('activities', id); },
     upsertLab: function (item) { return upsertCollectionItem('labs', item); },
     deleteLab: function (id) { return deleteCollectionItem('labs', id); },
     upsertProject: upsertProject,

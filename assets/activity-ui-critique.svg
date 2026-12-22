@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Activity 1 UI Critique and Wireframe Audit cover">
+  <defs>
+    <pattern id="ga1" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#261419" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="750" fill="#070507"/>
+  <rect width="1200" height="750" fill="url(#ga1)"/>
+
+  <rect x="84" y="76" width="1044" height="608" fill="#460c14"/>
+  <rect x="72" y="64" width="1044" height="608" fill="#0f0c0e" stroke="#c61a2d" stroke-width="3"/>
+  <rect x="72" y="64" width="1044" height="52" fill="#181115" stroke="#c61a2d" stroke-width="2"/>
+  <rect x="96" y="82" width="16" height="16" fill="#ff4f61"/>
+  <text x="128" y="97" fill="#ff4f61" font-family="monospace" font-size="20" font-weight="700">~/ACTIVITIES/ACT_01.TXT</text>
+  <text x="1090" y="97" text-anchor="end" fill="#988589" font-family="monospace" font-size="18">DCIT_26 // CLASS_WORK</text>
+
+  <text x="116" y="206" fill="#f2ecec" font-family="monospace" font-size="44" font-weight="700">UI CRITIQUE &amp; AUDIT</text>
+  <text x="116" y="252" fill="#c5b6b9" font-family="monospace" font-size="22">&gt; Contrast ratios, keyboard focus, and hierarchy review</text>
+
+  <g transform="translate(116, 316)">
+    <rect x="8" y="8" width="956" height="290" fill="#2c1016"/>
+    <rect width="956" height="290" fill="#151014" stroke="#58353f" stroke-width="2"/>
+    <rect x="30" y="34" width="28" height="28" fill="#c61a2d"/>
+    <text x="76" y="56" fill="#f2ecec" font-family="monospace" font-size="22" font-weight="700">[PASS] WCAG AA Contrast &gt;= 4.5:1 verified</text>
+    <rect x="30" y="94" width="28" height="28" fill="#c61a2d"/>
+    <text x="76" y="116" fill="#f2ecec" font-family="monospace" font-size="22" font-weight="700">[PASS] Semantic landmarks &amp; focus states checked</text>
+    <rect x="30" y="154" width="28" height="28" fill="#c61a2d"/>
+    <text x="76" y="176" fill="#f2ecec" font-family="monospace" font-size="22" font-weight="700">[PASS] Responsive viewport breakpoints audited</text>
+    <text x="30" y="246" fill="#2dd47b" font-family="monospace" font-size="19" font-weight="700">&gt; ACTIVITY_RECORD: SUBMITTED</text>
+  </g>
+</svg>

@@ -10,7 +10,7 @@
   var Store = window.PortfolioStore;
   var UI = window.PortfolioUI;
 
-  var VALID_VIEWS = ['dashboard', 'quizzes', 'labs', 'projects', 'exams'];
+  var VALID_VIEWS = ['dashboard', 'quizzes', 'activities', 'labs', 'projects', 'exams'];
   var currentState = null;
   var activeView = 'dashboard';
   var sidebar = null;
@@ -92,14 +92,17 @@
     }
 
     var quizCount = state.quizzes.length;
+    var activityCount = (state.activities || []).length;
     var labCount = state.labs.length;
     var projectCount = (state.projects || []).length;
     var examCount = (state.exams.midterms ? 1 : 0) + (state.exams.finals ? 1 : 0);
 
     document.getElementById('dir-quizzes-count').textContent =
       quizCount + (quizCount === 1 ? ' quiz recorded' : ' quizzes recorded');
+    document.getElementById('dir-activities-count').textContent =
+      activityCount + (activityCount === 1 ? ' activity logged' : ' activities logged');
     document.getElementById('dir-labs-count').textContent =
-      labCount + (labCount === 1 ? ' activity submitted' : ' activities submitted');
+      labCount + (labCount === 1 ? ' lab submitted' : ' labs submitted');
     document.getElementById('dir-projects-count').textContent =
       projectCount + (projectCount === 1 ? ' project built' : ' projects built');
     document.getElementById('dir-exams-count').textContent =
@@ -156,6 +159,29 @@
 
     grid.innerHTML = state.quizzes.map(function (quiz) {
       return renderWorkCard(quiz, 'Date taken');
+    }).join('');
+  }
+
+  function renderActivities(state) {
+    var grid = document.getElementById('activities-grid');
+    var list = state.activities || [];
+    var count = list.length;
+    document.getElementById('activities-count-pill').innerHTML =
+      '<span class="section-count-dot" aria-hidden="true"></span><span>' +
+      count + (count === 1 ? ' activity' : ' activities') + '</span>';
+
+    if (!count) {
+      grid.innerHTML =
+        '<div class="empty-state" style="grid-column:1 / -1;">' +
+          '<span class="placeholder-emblem">' + UI.ICONS.document + '</span>' +
+          '<h3>No activities recorded yet</h3>' +
+          '<p>Class activities uploaded to this portfolio will appear here in grid view with click-to-zoom cover sheets.</p>' +
+        '</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function (activity) {
+      return renderWorkCard(activity, 'Completed');
     }).join('');
   }
 
@@ -319,6 +345,7 @@
     currentState = state;
     renderDashboard(state);
     renderQuizzes(state);
+    renderActivities(state);
     renderLabs(state);
     renderProjects(state);
     renderExams(state);
