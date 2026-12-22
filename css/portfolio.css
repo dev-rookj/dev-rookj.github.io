@@ -986,15 +986,18 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
   overflow: auto;
+  padding: 12px;
   border-radius: var(--radius-none);
   background: var(--bg-inset);
   border: 2px solid var(--border-subtle);
 }
 
 .lightbox-img {
+  display: block;
+  margin: auto;
+  flex-shrink: 0;
   max-width: 100%;
   max-height: 74dvh;
   width: auto;
@@ -1006,6 +1009,7 @@
 .lightbox-stage.is-zoomed .lightbox-img {
   max-width: none;
   max-height: none;
-  width: min(160%, 1900px);
+  width: clamp(1100px, 165%, 2200px);
+  height: auto;
   cursor: zoom-out;
 }

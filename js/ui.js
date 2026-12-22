@@ -147,6 +147,15 @@
           '<span>' + (isZoomed ? 'Fit' : 'Zoom') + '</span>';
         zoomBtn.setAttribute('aria-pressed', String(isZoomed));
       }
+      if (isZoomed) {
+        window.requestAnimationFrame(function () {
+          stageEl.scrollLeft = Math.max(0, Math.round((stageEl.scrollWidth - stageEl.clientWidth) / 2));
+          stageEl.scrollTop = 0;
+        });
+      } else {
+        stageEl.scrollLeft = 0;
+        stageEl.scrollTop = 0;
+      }
     }
 
     function open(payload) {
