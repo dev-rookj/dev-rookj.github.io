@@ -590,22 +590,69 @@
           </form>
 
           <div class="admin-panel-card form-stack">
-            <h2 class="admin-card-title">GitHub Pages Publishing</h2>
-            <p class="section-subcopy">Edits save immediately in your browser as a local draft. To publish permanently for all visitors on <code>dev-rookj.github.io</code>:</p>
-            <ol class="publish-steps">
-              <li>Place uploaded images or deliverables inside <code>uploads/profile/</code>, <code>uploads/quizzes/</code>, <code>uploads/activities/</code>, <code>uploads/labs/</code>, <code>uploads/projects/</code>, or <code>uploads/exams/</code>.</li>
-              <li>Click <strong>Export data/portfolio.json</strong> below and replace <code>data/portfolio.json</code> in the repository.</li>
-              <li>Commit and push to <code>main</code> so GitHub Pages deploys your update live.</li>
-            </ol>
+            <h2 class="admin-card-title">Direct Publish to GitHub Pages</h2>
+            <p class="section-subcopy">Publish your profile, uploaded images (auto-saved into <code>uploads/</code>), and <code>data/portfolio.json</code> straight to GitHub so changes appear live for every visitor.</p>
 
-            <div class="utility-row">
-              <button type="button" class="btn btn-primary" id="export-backup-btn">Export data/portfolio.json</button>
-              <button type="button" class="btn btn-secondary" id="sync-repo-btn">Sync From Repo</button>
-              <label class="btn btn-secondary" style="cursor:pointer;">
-                <input type="file" id="import-backup-file" accept="application/json,.json" hidden>
-                <span>Import JSON</span>
+            <form class="form-stack" id="github-publish-form" novalidate>
+              <div class="gh-repo-grid">
+                <div class="field">
+                  <label class="field-label" for="gh-owner">GitHub Owner</label>
+                  <input type="text" id="gh-owner" class="input-control" value="dev-rookj" required>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="gh-repo">Repository</label>
+                  <input type="text" id="gh-repo" class="input-control" value="dev-rookj.github.io" required>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="gh-branch">Branch</label>
+                  <input type="text" id="gh-branch" class="input-control" value="main" required>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="gh-token">GitHub Personal Access Token</label>
+                <div class="password-wrap">
+                  <input
+                    type="password"
+                    id="gh-token"
+                    class="input-control"
+                    autocomplete="off"
+                    placeholder="github_pat_... (Contents: Read &amp; write)"
+                  >
+                  <button type="button" class="password-toggle" data-toggle-pw="gh-token" aria-label="Show token">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                </div>
+                <span class="field-hint">Create a fine-grained token at GitHub Settings &rarr; Developer settings &rarr; Personal access tokens scoped only to <code>dev-rookj.github.io</code> with <strong>Contents: Read and write</strong>. Tokens are never written to <code>data/portfolio.json</code>.</span>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="gh-remember-token">
+                <span>Remember token in this browser only</span>
               </label>
-              <button type="button" class="btn btn-danger" id="reset-defaults-btn">Reset Sample Data</button>
+
+              <div class="form-error" id="gh-publish-error" role="alert"></div>
+              <div class="publish-log" id="gh-publish-log" hidden></div>
+
+              <div class="utility-row">
+                <button type="submit" class="btn btn-primary" id="gh-publish-btn">Publish Live to GitHub</button>
+                <button type="button" class="btn btn-secondary" id="sync-repo-btn">Sync From Repo</button>
+              </div>
+            </form>
+
+            <div class="manual-fallback-box">
+              <p class="field-label">Manual Backup &amp; Fallback</p>
+              <div class="utility-row">
+                <button type="button" class="btn btn-secondary" id="export-backup-btn">Export data/portfolio.json</button>
+                <label class="btn btn-secondary" style="cursor:pointer;">
+                  <input type="file" id="import-backup-file" accept="application/json,.json" hidden>
+                  <span>Import JSON</span>
+                </label>
+                <button type="button" class="btn btn-danger" id="reset-defaults-btn">Reset Sample Data</button>
+              </div>
             </div>
           </div>
         </div>

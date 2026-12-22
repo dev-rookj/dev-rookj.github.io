@@ -12,9 +12,18 @@
   var RECORD_KEY = 'portfolio_v1';
   var LS_DATA_KEY = 'dcit26_portfolio_data_v1';
   var LS_SYNC_KEY = 'dcit26_portfolio_sync_ts';
+  var LS_GH_CFG_KEY = 'dcit26_gh_publish_cfg_v1';
   var SESSION_AUTH_KEY = 'dcit26_student_panel_auth_v1';
   var DEFAULT_PASSWORD = 'student2026';
   var MANIFEST_URL = 'data/portfolio.json';
+
+  var DEFAULT_GH_CONFIG = {
+    owner: 'dev-rookj',
+    repo: 'dev-rookj.github.io',
+    branch: 'main',
+    token: '',
+    rememberToken: false
+  };
 
   var ALLOCATED_UPLOAD_PATHS = {
     profile: 'uploads/profile/',
@@ -470,6 +479,207 @@
     return clean;
   }
 
+  /* ---------- GitHub Pages Direct Publisher (Contents API — Zero Backend) ---------- */
+  function loadGitHubConfig() {
+    try {
+      var raw = window.localStorage.getItem(LS_GH_CFG_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_GH_CONFIG);
+      var parsed = JSON.parse(raw);
+      return {
+        owner: (parsed && parsed.owner) ? String(parsed.owner).trim() : DEFAULT_GH_CONFIG.owner,
+        repo: (parsed && parsed.repo) ? String(parsed.repo).trim() : DEFAULT_GH_CONFIG.repo,
+        branch: (parsed && parsed.branch) ? String(parsed.branch).trim() : DEFAULT_GH_CONFIG.branch,
+        token: (parsed && parsed.rememberToken && parsed.token) ? String(parsed.token) : '',
+        rememberToken: Boolean(parsed && parsed.rememberToken)
+      };
+    } catch (e) {
+      return Object.assign({}, DEFAULT_GH_CONFIG);
+    }
+  }
+
+  function saveGitHubConfig(cfg) {
+    try {
+      var payload = {
+        owner: String(cfg.owner || DEFAULT_GH_CONFIG.owner).trim(),
+        repo: String(cfg.repo || DEFAULT_GH_CONFIG.repo).trim(),
+        branch: String(cfg.branch || DEFAULT_GH_CONFIG.branch).trim(),
+        rememberToken: Boolean(cfg.rememberToken),
+        token: cfg.rememberToken ? String(cfg.token || '').trim() : ''
+      };
+      window.localStorage.setItem(LS_GH_CFG_KEY, JSON.stringify(payload));
+    } catch (e) { /* ignore storage restrictions */ }
+  }
+
+  function utf8ToBase64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var binary = '';
+    var chunkSize = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+    }
+    return window.btoa(binary);
+  }
+
+  function parseDataUrlImage(dataUrl) {
+    var match = /^data:image\/([a-zA-Z0-9.+-]+);base64,(.+)$/.exec(String(dataUrl || ''));
+    if (!match) return null;
+    var subtype = match[1].toLowerCase();
+    var ext = 'png';
+    if (subtype === 'jpeg' || subtype === 'jpg') ext = 'jpg';
+    else if (subtype === 'webp') ext = 'webp';
+    else if (subtype === 'gif') ext = 'gif';
+    else if (subtype.indexOf('svg') !== -1) ext = 'svg';
+    return { ext: ext, base64: match[2] };
+  }
+
+  function sanitizeSlug(value, fallback) {
+    var clean = String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+    return clean || fallback || 'item';
+  }
+
+  function ghPutFile(cfg, repoPath, base64Content, commitMessage) {
+    var apiBase = 'https://api.github.com/repos/' +
+      encodeURIComponent(cfg.owner) + '/' +
+      encodeURIComponent(cfg.repo) + '/contents/' +
+      repoPath.split('/').map(encodeURIComponent).join('/');
+
+    var headers = {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + cfg.token,
+      'Content-Type': 'application/json'
+    };
+
+    return window.fetch(apiBase + '?ref=' + encodeURIComponent(cfg.branch), {
+      method: 'GET',
+      headers: headers,
+      cache: 'no-store'
+    })
+      .then(function (res) {
+        if (res.status === 404) return null;
+        if (!res.ok) {
+          return res.json().catch(function () { return {}; }).then(function (errBody) {
+            throw new Error(errBody.message || ('GitHub API error (' + res.status + ') reading ' + repoPath));
+          });
+        }
+        return res.json();
+      })
+      .then(function (existing) {
+        var body = {
+          message: commitMessage,
+          content: base64Content,
+          branch: cfg.branch
+        };
+        if (existing && existing.sha) {
+          body.sha = existing.sha;
+        }
+        return window.fetch(apiBase, {
+          method: 'PUT',
+          headers: headers,
+          body: JSON.stringify(body)
+        });
+      })
+      .then(function (putRes) {
+        if (!putRes.ok) {
+          return putRes.json().catch(function () { return {}; }).then(function (errBody) {
+            var hint = putRes.status === 401 || putRes.status === 403
+              ? 'Check that your GitHub token is valid and has "Contents: Read and write" permission for ' + cfg.owner + '/' + cfg.repo + '.'
+              : (errBody.message || ('GitHub API error (' + putRes.status + ')'));
+            throw new Error(hint);
+          });
+        }
+        return putRes.json();
+      });
+  }
+
+  function publishToGitHub(currentState, rawCfg, onProgress) {
+    var cfg = {
+      owner: String(rawCfg.owner || '').trim(),
+      repo: String(rawCfg.repo || '').trim(),
+      branch: String(rawCfg.branch || 'main').trim(),
+      token: String(rawCfg.token || '').trim(),
+      rememberToken: Boolean(rawCfg.rememberToken)
+    };
+
+    if (!cfg.owner || !cfg.repo || !cfg.branch) {
+      return Promise.reject(new Error('GitHub owner, repository, and branch are required.'));
+    }
+    if (!cfg.token) {
+      return Promise.reject(new Error('Enter your GitHub Personal Access Token to publish directly.'));
+    }
+
+    saveGitHubConfig(cfg);
+
+    var manifest = buildPublishManifest(currentState);
+    var uploadTasks = [];
+    var stamp = Date.now().toString(36);
+
+    function queueImageIfDataUrl(holder, prop, folder, baseName) {
+      var parsed = parseDataUrlImage(holder[prop]);
+      if (!parsed) return;
+      var targetPath = folder + sanitizeSlug(baseName, 'upload') + '-' + stamp + '.' + parsed.ext;
+      uploadTasks.push({
+        path: targetPath,
+        base64: parsed.base64,
+        applyPath: function () { holder[prop] = targetPath; }
+      });
+    }
+
+    if (manifest.profile && manifest.profile.photo) {
+      queueImageIfDataUrl(manifest.profile, 'photo', ALLOCATED_UPLOAD_PATHS.profile, 'avatar');
+    }
+    manifest.quizzes.forEach(function (item) {
+      queueImageIfDataUrl(item, 'image', ALLOCATED_UPLOAD_PATHS.quizzes, item.id || item.title);
+    });
+    manifest.activities.forEach(function (item) {
+      queueImageIfDataUrl(item, 'image', ALLOCATED_UPLOAD_PATHS.activities, item.id || item.title);
+    });
+    manifest.labs.forEach(function (item) {
+      queueImageIfDataUrl(item, 'image', ALLOCATED_UPLOAD_PATHS.labs, item.id || item.title);
+    });
+    manifest.projects.forEach(function (item) {
+      queueImageIfDataUrl(item, 'image', ALLOCATED_UPLOAD_PATHS.projects, item.id || item.title);
+    });
+    if (manifest.exams.midterms && manifest.exams.midterms.image) {
+      queueImageIfDataUrl(manifest.exams.midterms, 'image', ALLOCATED_UPLOAD_PATHS.exams, 'midterms');
+    }
+    if (manifest.exams.finals && manifest.exams.finals.image) {
+      queueImageIfDataUrl(manifest.exams.finals, 'image', ALLOCATED_UPLOAD_PATHS.exams, 'finals');
+    }
+
+    var chain = Promise.resolve();
+    uploadTasks.forEach(function (task, index) {
+      chain = chain.then(function () {
+        if (onProgress) {
+          onProgress('Uploading image ' + (index + 1) + '/' + uploadTasks.length + ': ' + task.path);
+        }
+        return ghPutFile(cfg, task.path, task.base64, 'upload: ' + task.path).then(function () {
+          task.applyPath();
+        });
+      });
+    });
+
+    return chain
+      .then(function () {
+        if (onProgress) onProgress('Committing data/portfolio.json to ' + cfg.owner + '/' + cfg.repo + ' (' + cfg.branch + ')...');
+        var jsonText = JSON.stringify(manifest, null, 2) + '\n';
+        return ghPutFile(cfg, MANIFEST_URL, utf8ToBase64(jsonText), 'publish: update portfolio content');
+      })
+      .then(function () {
+        return saveState(manifest, { markDraft: false });
+      })
+      .then(function (savedState) {
+        if (onProgress) onProgress('Published! GitHub Pages will reflect changes in ~30–60 seconds.');
+        return {
+          state: savedState,
+          uploadedFiles: uploadTasks.map(function (t) { return t.path; })
+        };
+      });
+  }
+
   function subscribeUpdates(callback) {
     window.addEventListener('storage', function (event) {
       if (event.key === LS_SYNC_KEY || event.key === LS_DATA_KEY) {
@@ -712,6 +922,9 @@
     resetToDefaults: resetToDefaults,
     syncFromRepo: syncFromRepo,
     buildPublishManifest: buildPublishManifest,
+    loadGitHubConfig: loadGitHubConfig,
+    saveGitHubConfig: saveGitHubConfig,
+    publishToGitHub: publishToGitHub,
     importBackupJson: importBackupJson
   };
 })();

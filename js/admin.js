@@ -221,6 +221,20 @@
       '</span>';
   }
 
+  function renderGitHubForm() {
+    var cfg = Store.loadGitHubConfig();
+    var ownerEl = document.getElementById('gh-owner');
+    var repoEl = document.getElementById('gh-repo');
+    var branchEl = document.getElementById('gh-branch');
+    var tokenEl = document.getElementById('gh-token');
+    var remEl = document.getElementById('gh-remember-token');
+    if (ownerEl) ownerEl.value = cfg.owner;
+    if (repoEl) repoEl.value = cfg.repo;
+    if (branchEl) branchEl.value = cfg.branch;
+    if (tokenEl && !tokenEl.value) tokenEl.value = cfg.token;
+    if (remEl) remEl.checked = cfg.rememberToken;
+  }
+
   function renderAllAdmin() {
     renderProfileForm();
     renderCollectionList('quizzes');
@@ -229,6 +243,7 @@
     renderCollectionList('projects');
     renderExamForms();
     renderSyncStatus();
+    renderGitHubForm();
   }
 
   /* ---------- Quiz Form Helpers ---------- */
@@ -738,6 +753,53 @@
           showError('password-error', err.message || 'Could not change password.');
         });
     });
+
+    // Direct Publish to GitHub Pages (Contents API)
+    var ghForm = document.getElementById('github-publish-form');
+    if (ghForm) {
+      ghForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var publishBtn = document.getElementById('gh-publish-btn');
+        var logEl = document.getElementById('gh-publish-log');
+        var cfg = {
+          owner: document.getElementById('gh-owner').value.trim(),
+          repo: document.getElementById('gh-repo').value.trim(),
+          branch: document.getElementById('gh-branch').value.trim(),
+          token: document.getElementById('gh-token').value.trim(),
+          rememberToken: document.getElementById('gh-remember-token').checked
+        };
+
+        showError('gh-publish-error', '');
+        if (logEl) {
+          logEl.hidden = false;
+          logEl.textContent = '> Connecting to GitHub API...';
+        }
+        publishBtn.disabled = true;
+        publishBtn.textContent = 'Publishing...';
+
+        Store.publishToGitHub(state, cfg, function (statusLine) {
+          if (logEl) logEl.textContent = '> ' + statusLine;
+        })
+          .then(function (result) {
+            state = result.state;
+            renderAllAdmin();
+            var uploadedCount = result.uploadedFiles.length;
+            var summary = uploadedCount
+              ? 'Published ' + uploadedCount + ' image(s) + data/portfolio.json to GitHub!'
+              : 'Published data/portfolio.json to GitHub!';
+            UI.showToast(summary, 'success');
+          })
+          .catch(function (err) {
+            if (logEl) logEl.hidden = true;
+            showError('gh-publish-error', err.message || 'Could not publish to GitHub.');
+            UI.showToast('Publish failed.', 'error');
+          })
+          .finally(function () {
+            publishBtn.disabled = false;
+            publishBtn.textContent = 'Publish Live to GitHub';
+          });
+      });
+    }
 
     // Export GitHub Pages data/portfolio.json
     document.getElementById('export-backup-btn').addEventListener('click', function () {
