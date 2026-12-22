@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "publishedAt": "2026-12-22T16:17:00.000Z",
+  "publishedAt": "2026-12-22T17:41:42.671Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Tan, Jefferson Michael R.",
@@ -55,10 +55,20 @@
     }
   ],
   "project": {
-    "title": "",
-    "screenshots": [],
-    "description": "",
-    "repoUrl": "",
+    "title": "EduTrack: Students Information and Enrollment System with Attendance Monitoring",
+    "screenshots": [
+      "uploads/projects/edutrack-students-information-and-enroll-mxyzqjyn.png",
+      "uploads/projects/edutrack-students-information-and-enroll-mxyzqjyn.png",
+      "uploads/projects/edutrack-students-information-and-enroll-mxyzqjyn.png",
+      "uploads/projects/edutrack-students-information-and-enroll-mxyzqjyn.png",
+      "uploads/projects/edutrack-students-information-and-enroll-mxyzqjyn.png",
+      "uploads/projects/edutrack-students-information-and-enroll-mxyzqjyn.png",
+      "uploads/projects/edutrack-students-information-and-enroll-mxyzqjyn.png",
+      "uploads/projects/edutrack-students-information-and-enroll-mxyzqjyn.png",
+      "uploads/projects/edutrack-students-information-and-enroll-mxyzqjyn.png"
+    ],
+    "description": "Students Information and Enrollment System with Attendance Monitoring",
+    "repoUrl": "https://github.com/PolPol24/edutrack",
     "documents": []
   },
   "exams": {
