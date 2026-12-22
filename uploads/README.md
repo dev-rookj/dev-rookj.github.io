@@ -4,13 +4,10 @@ This folder stores permanent files published through GitHub Pages (`https://dev-
 
 - `uploads/profile/` — Student profile photo (`uploads/profile/avatar.jpg`)
 - `uploads/quizzes/` — Quiz cover images (`uploads/quizzes/quiz-01.png`)
-- `uploads/activities/` — Class activity cover images (`uploads/activities/activity-01.png`)
-- `uploads/labs/` — Laboratory activity cover images (`uploads/labs/lab-01.png`)
-- `uploads/projects/` — Project cover images and downloadable deliverables (`uploads/projects/project-01.png`, `uploads/projects/report.pdf`)
+- `uploads/activities/` — Activity `.pdf` files and auto-rendered page-1 covers (`uploads/activities/activity-01.pdf`)
+- `uploads/projects/` — Project screenshot previews and supporting `.pdf` documents (`uploads/projects/shot-01.png`, `uploads/projects/doc-01.pdf`)
 - `uploads/exams/` — Major examination cover sheets (`uploads/exams/midterms.jpg`, `uploads/exams/finals.jpg`)
 
 ## Publishing Workflow for GitHub Pages
-1. Copy your image or deliverable into its allocated `uploads/` subfolder.
-2. Open `admin_panel.html` manually, reference the relative path (e.g., `uploads/activities/activity-01.png`), and save your updates.
-3. Click **Export `data/portfolio.json`** in the **Publish** tab and overwrite `data/portfolio.json` in this repository.
-4. Run `git add .`, `git commit -m "Update portfolio"`, and `git push` to publish live.
+1. Upload files in `admin_panel.html` and click **Publish Live to GitHub** in the **Publish** tab—uploaded images and `.pdf` documents are automatically committed into these folders along with `data/portfolio.json`.
+2. Or manually copy files here, export `data/portfolio.json`, and push to `main`.

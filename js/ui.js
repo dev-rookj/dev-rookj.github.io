@@ -22,7 +22,9 @@
     externalLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
     grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="8" x2="19" y2="8"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="16" x2="19" y2="16"/></svg>',
     arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>',
-    arrowRightSmall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>'
+    arrowRightSmall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>',
+    github: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>',
+    pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M14 2H6v20h12V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="14" x2="15" y2="14"/><line x1="9" y1="18" x2="13" y2="18"/></svg>'
   };
 
   function escapeHtml(value) {
@@ -125,6 +127,7 @@
     var dateEl = document.getElementById('lightbox-date');
     var stageEl = document.getElementById('lightbox-stage');
     var zoomBtn = document.getElementById('lightbox-zoom-btn');
+    var pdfBtn = document.getElementById('lightbox-pdf-btn');
     var closeBtn = document.getElementById('lightbox-close-btn');
 
     if (!backdrop || !stageEl) {
@@ -133,6 +136,7 @@
 
     var lastFocused = null;
     var isZoomed = false;
+    var activePdfUrl = '';
     var imgEl = null;
 
     function setZoom(nextZoom) {
@@ -162,6 +166,10 @@
       imgEl.alt = payload.title || 'Zoomed image preview';
       if (titleEl) titleEl.textContent = payload.title || 'Preview';
       if (dateEl) dateEl.textContent = payload.subtitle || '';
+      activePdfUrl = payload.pdfUrl || '';
+      if (pdfBtn) {
+        pdfBtn.hidden = !activePdfUrl;
+      }
       setZoom(false);
       backdrop.classList.add('is-open');
       backdrop.setAttribute('aria-hidden', 'false');
@@ -174,6 +182,7 @@
       backdrop.classList.remove('is-open');
       backdrop.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
+      activePdfUrl = '';
       setZoom(false);
       if (lastFocused && typeof lastFocused.focus === 'function') {
         lastFocused.focus();
@@ -181,6 +190,11 @@
     }
 
     if (closeBtn) closeBtn.addEventListener('click', close);
+    if (pdfBtn) {
+      pdfBtn.addEventListener('click', function () {
+        if (activePdfUrl) openPdfInNewTab(activePdfUrl);
+      });
+    }
     if (zoomBtn) {
       zoomBtn.addEventListener('click', function () {
         setZoom(!isZoomed);
@@ -266,6 +280,81 @@
     }, 3200);
   }
 
+  /* ---------- PDF.js Page-1 Cover Renderer & Safe PDF Opener ---------- */
+  var PDF_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  function base64ToUint8Array(base64) {
+    var binary = window.atob(base64);
+    var len = binary.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  function renderPdfFirstPage(pdfSource, targetWidth) {
+    targetWidth = targetWidth || 960;
+    return new Promise(function (resolve, reject) {
+      if (!window.pdfjsLib) {
+        reject(new Error('PDF renderer is unavailable offline.'));
+        return;
+      }
+      try {
+        if (window.pdfjsLib.GlobalWorkerOptions) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL;
+        }
+      } catch (e) { /* ignore */ }
+
+      var docInput;
+      var match = /^data:application\/pdf(?:;[^,]*)?;base64,(.+)$/i.exec(String(pdfSource || ''));
+      if (match) {
+        docInput = { data: base64ToUint8Array(match[1]) };
+      } else {
+        docInput = { url: pdfSource };
+      }
+
+      window.pdfjsLib.getDocument(docInput).promise
+        .then(function (pdfDoc) {
+          return pdfDoc.getPage(1).then(function (page) {
+            var baseViewport = page.getViewport({ scale: 1 });
+            var scale = Math.min(2.2, Math.max(0.6, targetWidth / (baseViewport.width || 600)));
+            var viewport = page.getViewport({ scale: scale });
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.round(viewport.width);
+            canvas.height = Math.round(viewport.height);
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            return page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function () {
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+              if (pdfDoc.destroy) pdfDoc.destroy();
+              resolve(dataUrl);
+            });
+          });
+        })
+        .catch(function (err) {
+          reject(err || new Error('Could not render PDF page 1.'));
+        });
+    });
+  }
+
+  function openPdfInNewTab(pdfUrl) {
+    if (!pdfUrl) return;
+    var match = /^data:application\/pdf(?:;[^,]*)?;base64,(.+)$/i.exec(String(pdfUrl));
+    if (match) {
+      try {
+        var bytes = base64ToUint8Array(match[1]);
+        var blob = new Blob([bytes], { type: 'application/pdf' });
+        var blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank', 'noopener');
+        return;
+      } catch (e) { /* fallback */ }
+    }
+    window.open(pdfUrl, '_blank', 'noopener,noreferrer');
+  }
+
   window.PortfolioUI = {
     ICONS: ICONS,
     escapeHtml: escapeHtml,
@@ -274,6 +363,8 @@
     initSidebarDrawer: initSidebarDrawer,
     initLightbox: initLightbox,
     confirmAction: confirmAction,
-    showToast: showToast
+    showToast: showToast,
+    renderPdfFirstPage: renderPdfFirstPage,
+    openPdfInNewTab: openPdfInNewTab
   };
 })();

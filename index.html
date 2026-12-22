@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Portfolio — DCIT 26</title>
-  <meta name="description" content="Online academic portfolio showcasing student profile, quizzes, laboratory activities, and major examinations.">
+  <meta name="description" content="Online academic portfolio showcasing student profile, quizzes, activities, projects, and major examinations.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Martian+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -34,10 +34,10 @@
         <nav class="topbar-nav" aria-label="Primary portfolio navigation">
           <button type="button" class="nav-tab is-active" data-nav-target="dashboard" aria-current="page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="9" rx="2"/>
-              <rect x="14" y="3" width="7" height="5" rx="2"/>
-              <rect x="14" y="12" width="7" height="9" rx="2"/>
-              <rect x="3" y="16" width="7" height="5" rx="2"/>
+              <rect x="3" y="3" width="7" height="9" rx="0"/>
+              <rect x="14" y="3" width="7" height="5" rx="0"/>
+              <rect x="14" y="12" width="7" height="9" rx="0"/>
+              <rect x="3" y="16" width="7" height="5" rx="0"/>
             </svg>
             <span>Dashboard</span>
           </button>
@@ -56,15 +56,6 @@
               <path d="M21 12v7H3V5h12"/>
             </svg>
             <span>Activities</span>
-          </button>
-
-          <button type="button" class="nav-tab" data-nav-target="labs">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 3h6"/>
-              <path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/>
-              <path d="M8.5 14h7"/>
-            </svg>
-            <span>Laboratory Activities</span>
           </button>
 
           <button type="button" class="nav-tab" data-nav-target="projects">
@@ -119,10 +110,10 @@
       <nav class="sidebar-nav" aria-label="Sidebar portfolio navigation">
         <button type="button" class="nav-tab is-active" data-nav-target="dashboard" aria-current="page">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="9" rx="2"/>
-            <rect x="14" y="3" width="7" height="5" rx="2"/>
-            <rect x="14" y="12" width="7" height="9" rx="2"/>
-            <rect x="3" y="16" width="7" height="5" rx="2"/>
+            <rect x="3" y="3" width="7" height="9" rx="0"/>
+            <rect x="14" y="3" width="7" height="5" rx="0"/>
+            <rect x="14" y="12" width="7" height="9" rx="0"/>
+            <rect x="3" y="16" width="7" height="5" rx="0"/>
           </svg>
           <span>Dashboard</span>
         </button>
@@ -141,15 +132,6 @@
             <path d="M21 12v7H3V5h12"/>
           </svg>
           <span>Activities</span>
-        </button>
-
-        <button type="button" class="nav-tab" data-nav-target="labs">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 3h6"/>
-            <path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/>
-            <path d="M8.5 14h7"/>
-          </svg>
-          <span>Laboratory Activities</span>
         </button>
 
         <button type="button" class="nav-tab" data-nav-target="projects">
@@ -206,20 +188,7 @@
           <button type="button" class="directory-link" data-nav-target="activities">
             <span class="directory-link-info">
               <span class="directory-link-title">Activities</span>
-              <span class="directory-link-meta tabular-nums" id="dir-activities-count">0 completed</span>
-            </span>
-            <span class="directory-link-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"/>
-                <polyline points="12 5 19 12 12 19"/>
-              </svg>
-            </span>
-          </button>
-
-          <button type="button" class="directory-link" data-nav-target="labs">
-            <span class="directory-link-info">
-              <span class="directory-link-title">Laboratory Activities</span>
-              <span class="directory-link-meta tabular-nums" id="dir-labs-count">0 submitted</span>
+              <span class="directory-link-meta tabular-nums" id="dir-activities-count">0 logged</span>
             </span>
             <span class="directory-link-arrow" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -232,7 +201,7 @@
           <button type="button" class="directory-link" data-nav-target="projects">
             <span class="directory-link-info">
               <span class="directory-link-title">Projects</span>
-              <span class="directory-link-meta tabular-nums" id="dir-projects-count">0 published</span>
+              <span class="directory-link-meta tabular-nums" id="dir-projects-count">0 built</span>
             </span>
             <span class="directory-link-arrow" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -273,12 +242,12 @@
         <div class="work-grid" id="quizzes-grid"></div>
       </section>
 
-      <!-- VIEW 3: ACTIVITIES -->
+      <!-- VIEW 3: ACTIVITIES (PDF Page-1 Cover + Full PDF Viewer) -->
       <section class="view-section" id="view-activities" aria-labelledby="activities-heading">
         <div class="section-header">
           <div>
             <h1 class="section-heading" id="activities-heading">Activities</h1>
-            <p class="section-subcopy">Completed class activities and coursework exercises. Select any cover image to inspect it up close.</p>
+            <p class="section-subcopy">Completed class and laboratory activities uploaded as PDF files, displaying page 1 as each item's cover.</p>
           </div>
           <span class="section-count-pill tabular-nums" id="activities-count-pill">
             <span class="section-count-dot" aria-hidden="true"></span>
@@ -289,28 +258,12 @@
         <div class="work-grid" id="activities-grid"></div>
       </section>
 
-      <!-- VIEW 4: LABORATORY ACTIVITIES -->
-      <section class="view-section" id="view-labs" aria-labelledby="labs-heading">
-        <div class="section-header">
-          <div>
-            <h1 class="section-heading" id="labs-heading">Laboratory Activities</h1>
-            <p class="section-subcopy">Hands-on builds and coding exercises submitted throughout the term. Select a cover to zoom.</p>
-          </div>
-          <span class="section-count-pill tabular-nums" id="labs-count-pill">
-            <span class="section-count-dot" aria-hidden="true"></span>
-            <span>0 activities</span>
-          </span>
-        </div>
-
-        <div class="work-grid" id="labs-grid"></div>
-      </section>
-
-      <!-- VIEW 4: PROJECTS -->
+      <!-- VIEW 4: PROJECTS (Title -> Screenshots -> Description & GitHub Repo -> Supporting PDF Docs) -->
       <section class="view-section" id="view-projects" aria-labelledby="projects-heading">
         <div class="section-header">
           <div>
             <h1 class="section-heading" id="projects-heading">Projects</h1>
-            <p class="section-subcopy">Completed web builds and coursework projects. Select any cover image to zoom in or open attached project files.</p>
+            <p class="section-subcopy">Coursework software builds presented with screenshot previews, repository links, and supporting PDF documentation.</p>
           </div>
           <span class="section-count-pill tabular-nums" id="projects-count-pill">
             <span class="section-count-dot" aria-hidden="true"></span>
@@ -318,7 +271,7 @@
           </span>
         </div>
 
-        <div class="work-grid" id="projects-grid"></div>
+        <div class="projects-stack" id="projects-grid"></div>
       </section>
 
       <!-- VIEW 5: MAJOR EXAMINATIONS (Two Fixed Frames: Midterms & Finals) -->
@@ -334,9 +287,7 @@
           </span>
         </div>
 
-        <div class="exams-grid" id="exams-grid">
-          <!-- Fixed frames for Midterms and Finals rendered by portfolio.js -->
-        </div>
+        <div class="exams-grid" id="exams-grid"></div>
       </section>
     </main>
 
@@ -365,6 +316,15 @@
         </div>
 
         <div class="lightbox-actions">
+          <button type="button" class="btn btn-secondary" id="lightbox-pdf-btn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M14 2H6v20h12V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="9" y1="14" x2="15" y2="14"/>
+            </svg>
+            <span>Open PDF</span>
+          </button>
+
           <button type="button" class="btn btn-secondary" id="lightbox-zoom-btn" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7"/>
@@ -388,6 +348,7 @@
     </div>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="js/store.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/portfolio.js"></script>

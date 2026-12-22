@@ -28,7 +28,7 @@
           </svg>
           <span>Student Panel</span>
         </h1>
-        <p class="auth-copy">Enter your student password to manage profile details, quizzes, laboratory activities, projects, and major examinations.</p>
+        <p class="auth-copy">Enter your student password to manage profile details, quizzes, PDF activities, projects, and major examinations.</p>
       </div>
 
       <form class="form-stack" id="login-form" novalidate>
@@ -85,7 +85,6 @@
           <button type="button" class="nav-tab is-active" data-admin-tab="profile" aria-current="page"><span>Profile</span></button>
           <button type="button" class="nav-tab" data-admin-tab="quizzes"><span>Quizzes</span></button>
           <button type="button" class="nav-tab" data-admin-tab="activities"><span>Activities</span></button>
-          <button type="button" class="nav-tab" data-admin-tab="labs"><span>Labs</span></button>
           <button type="button" class="nav-tab" data-admin-tab="projects"><span>Projects</span></button>
           <button type="button" class="nav-tab" data-admin-tab="exams"><span>Exams</span></button>
           <button type="button" class="nav-tab" data-admin-tab="security"><span>Publish</span></button>
@@ -131,14 +130,13 @@
         <button type="button" class="nav-tab is-active" data-admin-tab="profile" aria-current="page"><span>Profile</span></button>
         <button type="button" class="nav-tab" data-admin-tab="quizzes"><span>Quizzes</span></button>
         <button type="button" class="nav-tab" data-admin-tab="activities"><span>Activities</span></button>
-        <button type="button" class="nav-tab" data-admin-tab="labs"><span>Laboratory Activities</span></button>
         <button type="button" class="nav-tab" data-admin-tab="projects"><span>Projects</span></button>
         <button type="button" class="nav-tab" data-admin-tab="exams"><span>Major Exams</span></button>
         <button type="button" class="nav-tab" data-admin-tab="security"><span>Password &amp; Publish</span></button>
       </nav>
 
       <div class="sidebar-foot">
-        <p>Changes save directly to your browser storage.</p>
+        <p>Changes save directly to your browser storage until published.</p>
       </div>
     </aside>
 
@@ -177,14 +175,14 @@
                 <div class="upload-btn-row">
                   <button type="button" class="btn btn-secondary" id="profile-photo-clear">Remove Photo</button>
                 </div>
-                <span class="field-hint">Allocated folder: <code>uploads/profile/</code>. Direct file uploads save locally in your browser; drop files in <code>uploads/profile/</code> for GitHub Pages.</span>
+                <span class="field-hint">Allocated folder: <code>uploads/profile/</code>.</span>
               </div>
             </div>
           </div>
 
           <div class="field">
             <label class="field-label" for="profile-name">Student Name</label>
-            <input type="text" id="profile-name" class="input-control" required maxlength="100" placeholder="e.g. Miguel Santos">
+            <input type="text" id="profile-name" class="input-control" required maxlength="100" placeholder="e.g. Tan, Jefferson Michael R.">
           </div>
 
           <div class="field">
@@ -205,7 +203,7 @@
         <div class="section-header">
           <div>
             <h1 class="section-heading" id="admin-quizzes-heading">Manage Quizzes</h1>
-            <p class="section-subcopy">Create new quiz records, update existing entries, or remove items from the Quizzes grid.</p>
+            <p class="section-subcopy">Create new quiz records, update existing entries, sort order manually, or remove items from the Quizzes grid.</p>
           </div>
           <span class="section-count-pill tabular-nums" id="admin-quizzes-count">
             <span class="section-count-dot" aria-hidden="true"></span>
@@ -224,7 +222,7 @@
 
             <div class="field">
               <label class="field-label" for="quiz-title">Quiz Title</label>
-              <input type="text" id="quiz-title" class="input-control" required maxlength="140" placeholder="e.g. Quiz 4: Web Accessibility">
+              <input type="text" id="quiz-title" class="input-control" required maxlength="140" placeholder="e.g. Quiz #3">
             </div>
 
             <div class="field">
@@ -260,12 +258,12 @@
         </div>
       </section>
 
-      <!-- TAB 3: ACTIVITIES CRUD -->
+      <!-- TAB 3: ACTIVITIES CRUD (.PDF Upload -> Page-1 Auto Cover) -->
       <section class="view-section" id="admin-view-activities" aria-labelledby="admin-activities-heading">
         <div class="section-header">
           <div>
-            <h1 class="section-heading" id="admin-activities-heading">Manage Activities</h1>
-            <p class="section-subcopy">Create, edit, or delete class activities displayed in the Activities grid.</p>
+            <h1 class="section-heading" id="admin-activities-heading">Manage Activities (.PDF)</h1>
+            <p class="section-subcopy">Upload a <code>.PDF</code> file for each class or laboratory activity. Page 1 of the PDF is automatically rendered as the item's cover.</p>
           </div>
           <span class="section-count-pill tabular-nums" id="admin-activities-count">
             <span class="section-count-dot" aria-hidden="true"></span>
@@ -281,10 +279,11 @@
             </div>
 
             <input type="hidden" id="activity-id">
+            <input type="hidden" id="activity-cover-data">
 
             <div class="field">
               <label class="field-label" for="activity-title">Activity Title</label>
-              <input type="text" id="activity-title" class="input-control" required maxlength="140" placeholder="e.g. Activity 3: Flexbox Layout Drill">
+              <input type="text" id="activity-title" class="input-control" required maxlength="140" placeholder="e.g. Activity 1: Responsive Grid Lab">
             </div>
 
             <div class="field">
@@ -293,16 +292,16 @@
             </div>
 
             <div class="field">
-              <label class="field-label">Cover Image</label>
-              <div class="upload-preview-box" id="activity-image-preview">
-                <span>No cover selected</span>
+              <label class="field-label">Activity PDF File (Page 1 Becomes Cover)</label>
+              <div class="upload-preview-box" id="activity-pdf-preview">
+                <span>Upload a .PDF to preview Page 1</span>
               </div>
               <label class="file-drop-label" style="margin-top:8px;">
-                <input type="file" id="activity-image-file" accept="image/*">
-                <span>Upload Cover Image</span>
+                <input type="file" id="activity-pdf-file" accept="application/pdf,.pdf">
+                <span>Upload .PDF File</span>
               </label>
-              <input type="text" id="activity-image-url" class="input-control" placeholder="e.g. uploads/activities/activity-01.png or image URL" aria-label="Activity cover image URL">
-              <span class="field-hint">Allocated folder: <code>uploads/activities/</code></span>
+              <input type="text" id="activity-pdf-url" class="input-control" placeholder="e.g. uploads/activities/activity-01.pdf" aria-label="Activity PDF path or URL">
+              <span class="field-hint">Allocated folder: <code>uploads/activities/</code>. Both the <code>.PDF</code> and its rendered page-1 cover publish automatically.</span>
             </div>
 
             <div class="form-error" id="activity-error" role="alert"></div>
@@ -320,72 +319,12 @@
         </div>
       </section>
 
-      <!-- TAB 4: LABORATORY ACTIVITIES CRUD -->
-      <section class="view-section" id="admin-view-labs" aria-labelledby="admin-labs-heading">
-        <div class="section-header">
-          <div>
-            <h1 class="section-heading" id="admin-labs-heading">Manage Laboratory Activities</h1>
-            <p class="section-subcopy">Create, edit, or delete laboratory activity entries displayed on the portfolio.</p>
-          </div>
-          <span class="section-count-pill tabular-nums" id="admin-labs-count">
-            <span class="section-count-dot" aria-hidden="true"></span>
-            <span>0 activities</span>
-          </span>
-        </div>
-
-        <div class="admin-split">
-          <form class="admin-panel-card form-stack" id="lab-form" novalidate>
-            <div class="admin-card-head">
-              <h2 class="admin-card-title" id="lab-form-title">Add Laboratory Activity</h2>
-              <button type="button" class="btn btn-ghost" id="lab-cancel-edit" hidden>Cancel Edit</button>
-            </div>
-
-            <input type="hidden" id="lab-id">
-
-            <div class="field">
-              <label class="field-label" for="lab-title">Activity Title</label>
-              <input type="text" id="lab-title" class="input-control" required maxlength="140" placeholder="e.g. Lab 4: Responsive Navigation">
-            </div>
-
-            <div class="field">
-              <label class="field-label" for="lab-date">Date of Submission</label>
-              <input type="date" id="lab-date" class="input-control" required>
-            </div>
-
-            <div class="field">
-              <label class="field-label">Cover Image</label>
-              <div class="upload-preview-box" id="lab-image-preview">
-                <span>No cover selected</span>
-              </div>
-              <label class="file-drop-label" style="margin-top:8px;">
-                <input type="file" id="lab-image-file" accept="image/*">
-                <span>Upload Cover Image</span>
-              </label>
-              <input type="text" id="lab-image-url" class="input-control" placeholder="e.g. uploads/labs/lab-01.png or image URL" aria-label="Laboratory activity cover image URL">
-              <span class="field-hint">Allocated folder: <code>uploads/labs/</code></span>
-            </div>
-
-            <div class="form-error" id="lab-error" role="alert"></div>
-
-            <button type="submit" class="btn btn-primary" id="lab-submit-btn">Create Activity</button>
-          </form>
-
-          <div class="admin-panel-card">
-            <div class="admin-card-head">
-              <h2 class="admin-card-title">Existing Laboratory Activities</h2>
-              <span class="admin-sort-hint">Drag cards or use arrows to sort</span>
-            </div>
-            <div class="admin-items-grid" id="admin-labs-list" data-sort-kind="labs"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: PROJECTS CRUD -->
+      <!-- TAB 4: RESTRUCTURED PROJECTS CRUD -->
       <section class="view-section" id="admin-view-projects" aria-labelledby="admin-projects-heading">
         <div class="section-header">
           <div>
             <h1 class="section-heading" id="admin-projects-heading">Manage Projects</h1>
-            <p class="section-subcopy">Create, edit, or delete coursework projects, attach cover previews, and link uploaded deliverables from <code>uploads/projects/</code>.</p>
+            <p class="section-subcopy">Add projects with title, multiple screenshot previews, description, GitHub repository link, and supporting PDF documents.</p>
           </div>
           <span class="section-count-pill tabular-nums" id="admin-projects-count">
             <span class="section-count-dot" aria-hidden="true"></span>
@@ -402,38 +341,54 @@
 
             <input type="hidden" id="project-id">
 
+            <!-- 1. Project Title -->
             <div class="field">
-              <label class="field-label" for="project-title">Project Title</label>
-              <input type="text" id="project-title" class="input-control" required maxlength="140" placeholder="e.g. Personal Finance Dashboard">
+              <label class="field-label" for="project-title">1. Project Title</label>
+              <input type="text" id="project-title" class="input-control" required maxlength="140" placeholder="e.g. Student Grade Tracker">
             </div>
 
+            <!-- 2. Project Screenshots -->
             <div class="field">
-              <label class="field-label" for="project-description">Brief Summary (Optional)</label>
-              <textarea id="project-description" class="textarea-control" style="min-height:92px;" maxlength="320" placeholder="Short description of what this project builds or solves."></textarea>
-            </div>
+              <label class="field-label">2. Project Preview Screenshots</label>
+              <div class="shots-manager-grid" id="project-shots-list"></div>
 
-            <div class="field">
-              <label class="field-label" for="project-date">Date Completed</label>
-              <input type="date" id="project-date" class="input-control" required>
-            </div>
-
-            <div class="field">
-              <label class="field-label">Cover Image</label>
-              <div class="upload-preview-box" id="project-image-preview">
-                <span>No cover selected</span>
-              </div>
-              <label class="file-drop-label" style="margin-top:8px;">
-                <input type="file" id="project-image-file" accept="image/*">
-                <span>Upload Cover Image</span>
+              <label class="file-drop-label">
+                <input type="file" id="project-shots-file" accept="image/*" multiple>
+                <span>Upload Screenshot(s)</span>
               </label>
-              <input type="text" id="project-image-url" class="input-control" placeholder="e.g. uploads/projects/project-cover.png or image URL" aria-label="Project cover image URL">
-              <span class="field-hint">Allocated folder: <code>uploads/projects/</code></span>
+
+              <div class="inline-add-row">
+                <input type="text" id="project-shot-url-input" class="input-control" placeholder="Or paste screenshot URL / uploads/projects/..." aria-label="Screenshot URL">
+                <button type="button" class="btn btn-secondary" id="project-shot-add-url">Add</button>
+              </div>
+              <span class="field-hint">Upload one or more screenshots. Allocated folder: <code>uploads/projects/</code></span>
+            </div>
+
+            <!-- 3. Project Description & GitHub Repository Link -->
+            <div class="field">
+              <label class="field-label" for="project-description">3. Project Description</label>
+              <textarea id="project-description" class="textarea-control" maxlength="1000" placeholder="Describe what the project does, the tech stack used, and key features."></textarea>
             </div>
 
             <div class="field">
-              <label class="field-label" for="project-file-url">Project File or Link (Optional)</label>
-              <input type="text" id="project-file-url" class="input-control" placeholder="e.g. uploads/projects/report.pdf or https://...">
-              <span class="field-hint">Link an uploaded file in <code>uploads/projects/</code> or a live demo/repository URL.</span>
+              <label class="field-label" for="project-repo-url">GitHub Repository Link</label>
+              <input type="url" id="project-repo-url" class="input-control" placeholder="https://github.com/dev-rookj/repository-name">
+            </div>
+
+            <!-- 4. Supporting Documents (Title + PDF File) -->
+            <div class="field">
+              <label class="field-label">4. Supporting Documents (Title &amp; .PDF)</label>
+              <div class="docs-composer-box">
+                <input type="text" id="doc-title-input" class="input-control" maxlength="120" placeholder="Document title (e.g. System Documentation, ERD)">
+                <label class="file-drop-label">
+                  <input type="file" id="doc-pdf-file" accept="application/pdf,.pdf">
+                  <span id="doc-pdf-file-label">Choose .PDF File</span>
+                </label>
+                <input type="text" id="doc-pdf-url-input" class="input-control" placeholder="Or paste .PDF path (e.g. uploads/projects/docs.pdf)" aria-label="Supporting document PDF URL">
+                <button type="button" class="btn btn-secondary" id="doc-add-btn">Add Supporting Document</button>
+              </div>
+
+              <div class="docs-list-stack" id="project-docs-list"></div>
             </div>
 
             <div class="form-error" id="project-error" role="alert"></div>
@@ -534,7 +489,7 @@
         <div class="section-header">
           <div>
             <h1 class="section-heading" id="admin-security-heading">Password &amp; GitHub Pages Publish</h1>
-            <p class="section-subcopy">Change your Student Panel password or export <code>data/portfolio.json</code> to publish edits live on <code>dev-rookj.github.io</code>.</p>
+            <p class="section-subcopy">Change your Student Panel password or publish edits directly to <code>dev-rookj.github.io</code>.</p>
           </div>
           <span class="section-count-pill" id="sync-status-pill">
             <span class="section-count-dot" aria-hidden="true"></span>
@@ -595,7 +550,7 @@
 
           <div class="admin-panel-card form-stack">
             <h2 class="admin-card-title">Direct Publish to GitHub Pages</h2>
-            <p class="section-subcopy">Publish your profile, uploaded images (auto-saved into <code>uploads/</code>), and <code>data/portfolio.json</code> straight to GitHub so changes appear live for every visitor.</p>
+            <p class="section-subcopy">Publish your profile, uploaded images, <code>.PDF</code> files (auto-saved into <code>uploads/</code>), and <code>data/portfolio.json</code> straight to GitHub so changes appear live for every visitor.</p>
 
             <form class="form-stack" id="github-publish-form" novalidate>
               <div class="gh-repo-grid">
@@ -630,7 +585,7 @@
                     </svg>
                   </button>
                 </div>
-                <span class="field-hint">Create a fine-grained token at GitHub Settings &rarr; Developer settings &rarr; Personal access tokens scoped only to <code>dev-rookj.github.io</code> with <strong>Contents: Read and write</strong>. Tokens are never written to <code>data/portfolio.json</code>.</span>
+                <span class="field-hint">Fine-grained token scoped only to <code>dev-rookj.github.io</code> with <strong>Contents: Read and write</strong>. Tokens are never written to <code>data/portfolio.json</code>.</span>
               </div>
 
               <label class="checkbox-row">
@@ -679,6 +634,7 @@
   <!-- Toast Notification Region -->
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="js/store.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/admin.js"></script>

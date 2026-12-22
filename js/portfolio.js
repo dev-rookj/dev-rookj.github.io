@@ -1,7 +1,8 @@
 /* ==========================================================================
    Public Portfolio Controller (index.html)
-   Handles view switching, rendering Dashboard, Quizzes, Laboratory Activities,
-   two fixed Major Examinations frames, Lightbox zoom, and cross-tab live sync.
+   Views: Dashboard, Quizzes, Activities (PDF Page-1 Cover), Projects
+   (Title -> Screenshots -> Description & Repo -> Supporting PDF Docs),
+   and Major Examinations (Fixed Midterms & Finals).
    ========================================================================== */
 
 (function () {
@@ -10,11 +11,11 @@
   var Store = window.PortfolioStore;
   var UI = window.PortfolioUI;
 
-  var VALID_VIEWS = ['dashboard', 'quizzes', 'activities', 'labs', 'projects', 'exams'];
+  var VALID_VIEWS = ['dashboard', 'quizzes', 'activities', 'projects', 'exams'];
   var currentState = null;
-  var activeView = 'dashboard';
   var sidebar = null;
   var lightbox = null;
+  var pdfCoverCache = {};
 
   /* ---------- View Navigation ---------- */
   function resolveViewFromHash() {
@@ -26,7 +27,6 @@
     if (VALID_VIEWS.indexOf(viewName) === -1) {
       viewName = 'dashboard';
     }
-    activeView = viewName;
 
     VALID_VIEWS.forEach(function (name) {
       var section = document.getElementById('view-' + name);
@@ -35,16 +35,12 @@
       }
     });
 
-    var navButtons = document.querySelectorAll('[data-nav-target]');
-    navButtons.forEach(function (btn) {
+    document.querySelectorAll('[data-nav-target]').forEach(function (btn) {
       if (!btn.classList.contains('nav-tab')) return;
       var isTarget = btn.getAttribute('data-nav-target') === viewName;
       btn.classList.toggle('is-active', isTarget);
-      if (isTarget) {
-        btn.setAttribute('aria-current', 'page');
-      } else {
-        btn.removeAttribute('aria-current');
-      }
+      if (isTarget) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
     });
 
     if (updateHash) {
@@ -62,7 +58,51 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ---------- Rendering Functions ---------- */
+  /* ---------- Dynamic PDF Page-1 Hydration (Fallback for Path-Only PDFs) ---------- */
+  function hydrateDynamicPdfCovers(rootEl) {
+    if (!rootEl) return;
+    var placeholders = rootEl.querySelectorAll('[data-pdf-render-src]');
+    placeholders.forEach(function (slot) {
+      var pdfUrl = slot.getAttribute('data-pdf-render-src');
+      if (!pdfUrl) return;
+      if (pdfCoverCache[pdfUrl]) {
+        applyRenderedCover(slot, pdfCoverCache[pdfUrl]);
+        return;
+      }
+      UI.renderPdfFirstPage(pdfUrl, 860)
+        .then(function (thumbUrl) {
+          pdfCoverCache[pdfUrl] = thumbUrl;
+          applyRenderedCover(slot, thumbUrl);
+        })
+        .catch(function () {
+          slot.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:var(--text-muted);font-size:var(--text-xs);padding:12px;">PDF Document</div>';
+        });
+    });
+  }
+
+  function applyRenderedCover(slot, thumbUrl) {
+    var title = slot.getAttribute('data-zoom-title') || 'PDF Page 1';
+    slot.setAttribute('data-zoom-src', thumbUrl);
+    var existingImg = slot.querySelector('img');
+    if (existingImg) {
+      existingImg.src = thumbUrl;
+    } else {
+      var img = document.createElement('img');
+      img.className = slot.classList.contains('project-doc-thumb') ? '' : 'work-media-img';
+      img.src = thumbUrl;
+      img.alt = title + ' page 1 cover';
+      slot.innerHTML = '';
+      slot.appendChild(img);
+      if (!slot.classList.contains('project-doc-thumb')) {
+        slot.insertAdjacentHTML('beforeend',
+          '<span class="pdf-page-badge" aria-hidden="true">PDF // P.1</span>' +
+          '<span class="zoom-hint-pill" aria-hidden="true">' + UI.ICONS.zoomIn + '<span>Click to zoom</span></span>'
+        );
+      }
+    }
+  }
+
+  /* ---------- 1. Dashboard ---------- */
   function renderDashboard(state) {
     var profile = state.profile;
     var name = profile.name || 'Student';
@@ -93,7 +133,6 @@
 
     var quizCount = state.quizzes.length;
     var activityCount = (state.activities || []).length;
-    var labCount = state.labs.length;
     var projectCount = (state.projects || []).length;
     var examCount = (state.exams.midterms ? 1 : 0) + (state.exams.finals ? 1 : 0);
 
@@ -101,45 +140,13 @@
       quizCount + (quizCount === 1 ? ' quiz recorded' : ' quizzes recorded');
     document.getElementById('dir-activities-count').textContent =
       activityCount + (activityCount === 1 ? ' activity logged' : ' activities logged');
-    document.getElementById('dir-labs-count').textContent =
-      labCount + (labCount === 1 ? ' lab submitted' : ' labs submitted');
     document.getElementById('dir-projects-count').textContent =
       projectCount + (projectCount === 1 ? ' project built' : ' projects built');
     document.getElementById('dir-exams-count').textContent =
       examCount + ' of 2 uploaded';
   }
 
-  function renderWorkCard(item, datePrefix) {
-    var titleSafe = UI.escapeHtml(item.title || 'Untitled');
-    var dateFormatted = UI.formatDate(item.date);
-    var dateLabel = datePrefix + ': ' + dateFormatted;
-    var imgSafe = UI.escapeHtml(item.image || '');
-
-    var mediaHtml = imgSafe
-      ? '<button type="button" class="work-media-trigger" ' +
-          'data-zoom-src="' + imgSafe + '" ' +
-          'data-zoom-title="' + titleSafe + '" ' +
-          'data-zoom-sub="' + UI.escapeHtml(dateLabel) + '" ' +
-          'aria-label="Zoom cover image for ' + titleSafe + '">' +
-          '<img class="work-media-img" src="' + imgSafe + '" alt="' + titleSafe + ' cover image" loading="lazy">' +
-          '<span class="zoom-hint-pill" aria-hidden="true">' + UI.ICONS.zoomIn + '<span>Click to zoom</span></span>' +
-        '</button>'
-      : '<div class="work-media-trigger" style="display:grid;place-items:center;color:var(--text-muted);font-size:var(--text-sm);">No cover image</div>';
-
-    return (
-      '<article class="work-card">' +
-        mediaHtml +
-        '<div class="work-body">' +
-          '<h2 class="work-title">' + titleSafe + '</h2>' +
-          '<p class="work-date-row tabular-nums">' +
-            UI.ICONS.calendar +
-            '<span>' + UI.escapeHtml(dateLabel) + '</span>' +
-          '</p>' +
-        '</div>' +
-      '</article>'
-    );
-  }
-
+  /* ---------- 2. Quizzes ---------- */
   function renderQuizzes(state) {
     var grid = document.getElementById('quizzes-grid');
     var count = state.quizzes.length;
@@ -158,80 +165,9 @@
     }
 
     grid.innerHTML = state.quizzes.map(function (quiz) {
-      return renderWorkCard(quiz, 'Date taken');
-    }).join('');
-  }
-
-  function renderActivities(state) {
-    var grid = document.getElementById('activities-grid');
-    var list = state.activities || [];
-    var count = list.length;
-    document.getElementById('activities-count-pill').innerHTML =
-      '<span class="section-count-dot" aria-hidden="true"></span><span>' +
-      count + (count === 1 ? ' activity' : ' activities') + '</span>';
-
-    if (!count) {
-      grid.innerHTML =
-        '<div class="empty-state" style="grid-column:1 / -1;">' +
-          '<span class="placeholder-emblem">' + UI.ICONS.document + '</span>' +
-          '<h3>No activities recorded yet</h3>' +
-          '<p>Class activities uploaded to this portfolio will appear here in grid view with click-to-zoom cover sheets.</p>' +
-        '</div>';
-      return;
-    }
-
-    grid.innerHTML = list.map(function (activity) {
-      return renderWorkCard(activity, 'Completed');
-    }).join('');
-  }
-
-  function renderLabs(state) {
-    var grid = document.getElementById('labs-grid');
-    var count = state.labs.length;
-    document.getElementById('labs-count-pill').innerHTML =
-      '<span class="section-count-dot" aria-hidden="true"></span><span>' +
-      count + (count === 1 ? ' activity' : ' activities') + '</span>';
-
-    if (!count) {
-      grid.innerHTML =
-        '<div class="empty-state" style="grid-column:1 / -1;">' +
-          '<span class="placeholder-emblem">' + UI.ICONS.document + '</span>' +
-          '<h3>No laboratory activities submitted yet</h3>' +
-          '<p>Submitted laboratory exercises will appear here with their cover previews and submission dates.</p>' +
-        '</div>';
-      return;
-    }
-
-    grid.innerHTML = state.labs.map(function (lab) {
-      return renderWorkCard(lab, 'Submitted');
-    }).join('');
-  }
-
-  function renderProjects(state) {
-    var grid = document.getElementById('projects-grid');
-    var list = state.projects || [];
-    var count = list.length;
-    document.getElementById('projects-count-pill').innerHTML =
-      '<span class="section-count-dot" aria-hidden="true"></span><span>' +
-      count + (count === 1 ? ' project' : ' projects') + '</span>';
-
-    if (!count) {
-      grid.innerHTML =
-        '<div class="empty-state" style="grid-column:1 / -1;">' +
-          '<span class="placeholder-emblem">' + UI.ICONS.document + '</span>' +
-          '<h3>No projects published yet</h3>' +
-          '<p>Coursework projects uploaded to this portfolio will appear here in grid view with cover previews and completion dates.</p>' +
-        '</div>';
-      return;
-    }
-
-    grid.innerHTML = list.map(function (project) {
-      var titleSafe = UI.escapeHtml(project.title || 'Untitled Project');
-      var descSafe = UI.escapeHtml(project.description || '');
-      var dateFormatted = UI.formatDate(project.date);
-      var dateLabel = 'Completed: ' + dateFormatted;
-      var imgSafe = UI.escapeHtml(project.image || '');
-      var fileUrlSafe = project.fileUrl ? UI.escapeHtml(project.fileUrl) : '';
+      var titleSafe = UI.escapeHtml(quiz.title || 'Untitled');
+      var dateLabel = 'Date taken: ' + UI.formatDate(quiz.date);
+      var imgSafe = UI.escapeHtml(quiz.image || '');
 
       var mediaHtml = imgSafe
         ? '<button type="button" class="work-media-trigger" ' +
@@ -244,33 +180,242 @@
           '</button>'
         : '<div class="work-media-trigger" style="display:grid;place-items:center;color:var(--text-muted);font-size:var(--text-sm);">No cover image</div>';
 
-      var fileLinkHtml = fileUrlSafe
-        ? '<a class="work-file-link" href="' + fileUrlSafe + '" target="_blank" rel="noopener noreferrer">' +
-            UI.ICONS.externalLink + '<span>Open File</span>' +
-          '</a>'
-        : '';
-
       return (
         '<article class="work-card">' +
           mediaHtml +
           '<div class="work-body">' +
-            '<div style="display:flex;flex-direction:column;gap:6px;">' +
-              '<h2 class="work-title">' + titleSafe + '</h2>' +
-              (descSafe ? '<p class="work-summary">' + descSafe + '</p>' : '') +
-            '</div>' +
-            '<div class="work-meta-footer">' +
-              '<p class="work-date-row tabular-nums">' +
-                UI.ICONS.calendar +
-                '<span>' + UI.escapeHtml(dateLabel) + '</span>' +
-              '</p>' +
-              fileLinkHtml +
-            '</div>' +
+            '<h2 class="work-title">' + titleSafe + '</h2>' +
+            '<p class="work-date-row tabular-nums">' +
+              UI.ICONS.calendar +
+              '<span>' + UI.escapeHtml(dateLabel) + '</span>' +
+            '</p>' +
           '</div>' +
         '</article>'
       );
     }).join('');
   }
 
+  /* ---------- 3. Activities (PDF Page-1 Cover + Full PDF Open) ---------- */
+  function renderActivities(state) {
+    var grid = document.getElementById('activities-grid');
+    var list = state.activities || [];
+    var count = list.length;
+    document.getElementById('activities-count-pill').innerHTML =
+      '<span class="section-count-dot" aria-hidden="true"></span><span>' +
+      count + (count === 1 ? ' activity' : ' activities') + '</span>';
+
+    if (!count) {
+      grid.innerHTML =
+        '<div class="empty-state" style="grid-column:1 / -1;">' +
+          '<span class="placeholder-emblem">' + UI.ICONS.pdf + '</span>' +
+          '<h3>No activities recorded yet</h3>' +
+          '<p>PDF activities uploaded to this portfolio will display their first page here as a cover preview.</p>' +
+        '</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function (activity) {
+      var titleSafe = UI.escapeHtml(activity.title || 'Untitled Activity');
+      var dateLabel = 'Submitted: ' + UI.formatDate(activity.date);
+      var coverSafe = UI.escapeHtml(activity.coverImage || '');
+      var pdfSafe = UI.escapeHtml(activity.pdfUrl || '');
+
+      var mediaHtml;
+      if (coverSafe) {
+        mediaHtml =
+          '<button type="button" class="work-media-trigger" ' +
+            'data-zoom-src="' + coverSafe + '" ' +
+            'data-zoom-title="' + titleSafe + '" ' +
+            'data-zoom-sub="' + UI.escapeHtml(dateLabel) + '" ' +
+            (pdfSafe ? 'data-zoom-pdf="' + pdfSafe + '" ' : '') +
+            'aria-label="Preview page 1 of ' + titleSafe + '">' +
+            '<img class="work-media-img" src="' + coverSafe + '" alt="' + titleSafe + ' PDF page 1 cover" loading="lazy">' +
+            (pdfSafe ? '<span class="pdf-page-badge" aria-hidden="true">PDF // P.1</span>' : '') +
+            '<span class="zoom-hint-pill" aria-hidden="true">' + UI.ICONS.zoomIn + '<span>Click to zoom</span></span>' +
+          '</button>';
+      } else if (pdfSafe) {
+        mediaHtml =
+          '<button type="button" class="work-media-trigger" ' +
+            'data-pdf-render-src="' + pdfSafe + '" ' +
+            'data-zoom-title="' + titleSafe + '" ' +
+            'data-zoom-sub="' + UI.escapeHtml(dateLabel) + '" ' +
+            'data-zoom-pdf="' + pdfSafe + '" ' +
+            'aria-label="Preview page 1 of ' + titleSafe + '">' +
+            '<div style="display:grid;place-items:center;height:100%;color:var(--text-muted);font-size:var(--text-xs);">Rendering PDF Page 1...</div>' +
+          '</button>';
+      } else {
+        mediaHtml =
+          '<div class="work-media-trigger" style="display:grid;place-items:center;color:var(--text-muted);font-size:var(--text-sm);">No PDF uploaded</div>';
+      }
+
+      var openPdfBtn = pdfSafe
+        ? '<button type="button" class="work-file-link" data-open-pdf="' + pdfSafe + '">' +
+            UI.ICONS.pdf + '<span>Open PDF</span>' +
+          '</button>'
+        : '';
+
+      return (
+        '<article class="work-card">' +
+          mediaHtml +
+          '<div class="work-body">' +
+            '<h2 class="work-title">' + titleSafe + '</h2>' +
+            '<div class="work-meta-footer">' +
+              '<p class="work-date-row tabular-nums">' +
+                UI.ICONS.calendar +
+                '<span>' + UI.escapeHtml(dateLabel) + '</span>' +
+              '</p>' +
+              openPdfBtn +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+
+    hydrateDynamicPdfCovers(grid);
+  }
+
+  /* ---------- 4. Projects (Title -> Screenshots -> Description & GitHub Repo -> Supporting Docs) ---------- */
+  function renderProjects(state) {
+    var stack = document.getElementById('projects-grid');
+    var list = state.projects || [];
+    var count = list.length;
+    document.getElementById('projects-count-pill').innerHTML =
+      '<span class="section-count-dot" aria-hidden="true"></span><span>' +
+      count + (count === 1 ? ' project' : ' projects') + '</span>';
+
+    if (!count) {
+      stack.innerHTML =
+        '<div class="empty-state">' +
+          '<span class="placeholder-emblem">' + UI.ICONS.document + '</span>' +
+          '<h3>No projects published yet</h3>' +
+          '<p>Projects added in the Student Panel will appear here with screenshots, GitHub repository links, and supporting PDF documents.</p>' +
+        '</div>';
+      return;
+    }
+
+    stack.innerHTML = list.map(function (project) {
+      var projId = UI.escapeHtml(project.id);
+      var titleSafe = UI.escapeHtml(project.title || 'Untitled Project');
+      var descSafe = UI.escapeHtml(project.description || '');
+      var repoSafe = project.repoUrl ? UI.escapeHtml(project.repoUrl) : '';
+      var shots = Array.isArray(project.screenshots) ? project.screenshots : [];
+      var docs = Array.isArray(project.documents) ? project.documents : [];
+
+      /* 2. Screenshots Preview */
+      var galleryHtml;
+      if (shots.length) {
+        var firstShot = UI.escapeHtml(shots[0]);
+        var thumbsHtml = shots.length > 1
+          ? '<div class="project-thumbs-strip">' +
+              shots.map(function (shot, idx) {
+                var sSafe = UI.escapeHtml(shot);
+                return (
+                  '<button type="button" class="project-thumb-btn' + (idx === 0 ? ' is-active' : '') + '" ' +
+                    'data-select-shot="' + projId + '" data-shot-src="' + sSafe + '" data-shot-index="' + (idx + 1) + '" ' +
+                    'aria-label="View screenshot ' + (idx + 1) + ' of ' + titleSafe + '">' +
+                    '<img src="' + sSafe + '" alt="' + titleSafe + ' screenshot ' + (idx + 1) + '" loading="lazy">' +
+                  '</button>'
+                );
+              }).join('') +
+            '</div>'
+          : '';
+
+        galleryHtml =
+          '<div class="project-gallery-block">' +
+            '<button type="button" class="project-main-shot" id="main-shot-' + projId + '" ' +
+              'data-zoom-src="' + firstShot + '" ' +
+              'data-zoom-title="' + titleSafe + '" ' +
+              'data-zoom-sub="Screenshot 1 of ' + shots.length + '" ' +
+              'aria-label="Zoom screenshot preview of ' + titleSafe + '">' +
+              '<img src="' + firstShot + '" alt="' + titleSafe + ' preview screenshot" loading="lazy">' +
+              '<span class="zoom-hint-pill" aria-hidden="true">' + UI.ICONS.zoomIn + '<span>Click to zoom</span></span>' +
+            '</button>' +
+            thumbsHtml +
+          '</div>';
+      } else {
+        galleryHtml =
+          '<div class="project-gallery-block">' +
+            '<div class="project-main-shot" style="display:grid;place-items:center;color:var(--text-muted);font-size:var(--text-sm);">No screenshots uploaded</div>' +
+          '</div>';
+      }
+
+      /* 3. Description & GitHub Repository Link */
+      var repoLinkHtml = repoSafe
+        ? '<div class="project-repo-row">' +
+            '<a class="btn btn-primary" href="' + repoSafe + '" target="_blank" rel="noopener noreferrer">' +
+              UI.ICONS.github + '<span>GitHub Repository</span>' + UI.ICONS.externalLink +
+            '</a>' +
+          '</div>'
+        : '';
+
+      var infoHtml =
+        '<div class="project-info-block">' +
+          '<p class="project-description-copy">' + (descSafe || 'No project description provided yet.') + '</p>' +
+          repoLinkHtml +
+        '</div>';
+
+      /* 4. Supporting Documents (Title + PDF File) */
+      var docsHtml = '';
+      if (docs.length) {
+        docsHtml =
+          '<div class="project-docs-block">' +
+            '<h3 class="project-docs-heading">Supporting Documents (' + docs.length + ')</h3>' +
+            '<div class="project-docs-grid">' +
+              docs.map(function (doc) {
+                var dTitle = UI.escapeHtml(doc.title || 'Supporting Document');
+                var dPdf = UI.escapeHtml(doc.pdfUrl || '');
+                var dCover = UI.escapeHtml(doc.coverImage || '');
+                var thumbMarkup;
+                if (dCover) {
+                  thumbMarkup =
+                    '<button type="button" class="project-doc-thumb" data-zoom-src="' + dCover + '" data-zoom-title="' + dTitle + '" data-zoom-sub="Supporting PDF (Page 1)" ' +
+                      (dPdf ? 'data-zoom-pdf="' + dPdf + '" ' : '') + 'aria-label="Preview ' + dTitle + '">' +
+                      '<img src="' + dCover + '" alt="' + dTitle + ' PDF preview">' +
+                    '</button>';
+                } else if (dPdf) {
+                  thumbMarkup =
+                    '<button type="button" class="project-doc-thumb" data-pdf-render-src="' + dPdf + '" data-zoom-title="' + dTitle + '" data-zoom-sub="Supporting PDF (Page 1)" data-zoom-pdf="' + dPdf + '" aria-label="Preview ' + dTitle + '">' +
+                      UI.ICONS.pdf +
+                    '</button>';
+                } else {
+                  thumbMarkup = '<span class="project-doc-thumb" aria-hidden="true">' + UI.ICONS.pdf + '</span>';
+                }
+
+                return (
+                  '<div class="project-doc-card">' +
+                    '<div class="project-doc-meta">' +
+                      thumbMarkup +
+                      '<span class="project-doc-title">' + dTitle + '</span>' +
+                    '</div>' +
+                    (dPdf
+                      ? '<button type="button" class="work-file-link" data-open-pdf="' + dPdf + '">' + UI.ICONS.pdf + '<span>PDF</span></button>'
+                      : '') +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>' +
+          '</div>';
+      }
+
+      return (
+        '<article class="project-showcase">' +
+          '<div class="project-showcase-head">' +
+            '<h2 class="project-showcase-title">' + titleSafe + '</h2>' +
+            '<span class="section-count-pill tabular-nums">' +
+              shots.length + (shots.length === 1 ? ' screenshot' : ' screenshots') +
+            '</span>' +
+          '</div>' +
+          galleryHtml +
+          infoHtml +
+          docsHtml +
+        '</article>'
+      );
+    }).join('');
+
+    hydrateDynamicPdfCovers(stack);
+  }
+
+  /* ---------- 5. Major Examinations (Fixed Midterms & Finals) ---------- */
   function renderExamFrame(label, entry) {
     var isUploaded = Boolean(entry && entry.image);
     var statusPill = isUploaded
@@ -346,7 +491,6 @@
     renderDashboard(state);
     renderQuizzes(state);
     renderActivities(state);
-    renderLabs(state);
     renderProjects(state);
     renderExams(state);
   }
@@ -374,12 +518,41 @@
         return;
       }
 
+      var openPdfBtn = event.target.closest('[data-open-pdf]');
+      if (openPdfBtn) {
+        event.preventDefault();
+        UI.openPdfInNewTab(openPdfBtn.getAttribute('data-open-pdf'));
+        return;
+      }
+
+      var shotThumb = event.target.closest('[data-select-shot]');
+      if (shotThumb) {
+        var projId = shotThumb.getAttribute('data-select-shot');
+        var nextSrc = shotThumb.getAttribute('data-shot-src');
+        var shotIdx = shotThumb.getAttribute('data-shot-index');
+        var mainBtn = document.getElementById('main-shot-' + projId);
+        if (mainBtn && nextSrc) {
+          var mainImg = mainBtn.querySelector('img');
+          if (mainImg) mainImg.src = nextSrc;
+          mainBtn.setAttribute('data-zoom-src', nextSrc);
+          var total = shotThumb.parentNode ? shotThumb.parentNode.children.length : 1;
+          mainBtn.setAttribute('data-zoom-sub', 'Screenshot ' + shotIdx + ' of ' + total);
+        }
+        if (shotThumb.parentNode) {
+          Array.prototype.forEach.call(shotThumb.parentNode.children, function (el) {
+            el.classList.toggle('is-active', el === shotThumb);
+          });
+        }
+        return;
+      }
+
       var zoomEl = event.target.closest('[data-zoom-src]');
       if (zoomEl) {
         lightbox.open({
           src: zoomEl.getAttribute('data-zoom-src'),
           title: zoomEl.getAttribute('data-zoom-title'),
-          subtitle: zoomEl.getAttribute('data-zoom-sub')
+          subtitle: zoomEl.getAttribute('data-zoom-sub'),
+          pdfUrl: zoomEl.getAttribute('data-zoom-pdf') || ''
         });
       }
     });

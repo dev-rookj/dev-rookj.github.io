@@ -1,7 +1,8 @@
 /* ==========================================================================
    Student Panel Controller (admin_panel.html)
-   Password authentication gate, Profile editor, Change Password,
-   Quizzes CRUD, Laboratory Activities CRUD, and Fixed Major Exams Manager.
+   Auth gate, Profile editor, Quizzes CRUD, Activities (.PDF + Page-1 Cover),
+   Restructured Projects (Title, Multi-Screenshots, Description, Repo URL,
+   Supporting PDF Docs), Fixed Major Exams, Manual Sorting, & GitHub Publish.
    ========================================================================== */
 
 (function () {
@@ -10,14 +11,18 @@
   var Store = window.PortfolioStore;
   var UI = window.PortfolioUI;
 
-  var ADMIN_TABS = ['profile', 'quizzes', 'activities', 'labs', 'projects', 'exams', 'security'];
+  var ADMIN_TABS = ['profile', 'quizzes', 'activities', 'projects', 'exams', 'security'];
   var state = null;
   var adminSidebar = null;
   var editingQuizId = null;
   var editingActivityId = null;
-  var editingLabId = null;
   var editingProjectId = null;
   var dragContext = null;
+
+  /* Working state for Project composer */
+  var draftScreenshots = [];
+  var draftDocuments = [];
+  var stagedDocPdf = { pdfUrl: '', coverImage: '', fileName: '' };
 
   /* ---------- Utility Helpers ---------- */
   function showError(elementId, message) {
@@ -36,9 +41,9 @@
     var box = document.getElementById(boxId);
     if (!box) return;
     if (src && src.trim()) {
-      box.innerHTML = '<img src="' + UI.escapeHtml(src.trim()) + '" alt="Selected cover preview">';
+      box.innerHTML = '<img src="' + UI.escapeHtml(src.trim()) + '" alt="Preview">';
     } else {
-      box.innerHTML = '<span>' + UI.escapeHtml(emptyLabel || 'No image selected') + '</span>';
+      box.innerHTML = '<span>' + UI.escapeHtml(emptyLabel || 'No preview') + '</span>';
     }
   }
 
@@ -72,7 +77,6 @@
     }
   }
 
-  /* ---------- Password Show/Hide Toggles ---------- */
   function initPasswordToggles() {
     document.addEventListener('click', function (event) {
       var btn = event.target.closest('[data-toggle-pw]');
@@ -86,7 +90,6 @@
     });
   }
 
-  /* ---------- Admin Tab Switching ---------- */
   function switchAdminTab(tabName) {
     if (ADMIN_TABS.indexOf(tabName) === -1) tabName = 'profile';
 
@@ -107,7 +110,19 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ---------- Render Admin Panels ---------- */
+  /* ---------- Render Admin Views ---------- */
+  function renderSyncStatus() {
+    var pill = document.getElementById('sync-status-pill');
+    if (!pill || !state) return;
+    var isDraft = Boolean(state._isLocalDraft);
+    pill.innerHTML =
+      '<span class="section-count-dot" style="background:' +
+      (isDraft ? 'var(--accent-crimson-text)' : 'var(--status-success)') +
+      ';" aria-hidden="true"></span><span>' +
+      (isDraft ? 'Local Draft (Unpublished)' : 'Synced with Repo') +
+      '</span>';
+  }
+
   function renderProfileForm() {
     document.getElementById('profile-name').value = state.profile.name || '';
     document.getElementById('profile-description').value = state.profile.description || '';
@@ -118,27 +133,16 @@
   function renderCollectionList(kind) {
     var list = kind === 'quizzes'
       ? state.quizzes
-      : (kind === 'activities'
-        ? (state.activities || [])
-        : (kind === 'labs' ? state.labs : (state.projects || [])));
+      : (kind === 'activities' ? (state.activities || []) : (state.projects || []));
     var containerId = kind === 'quizzes'
       ? 'admin-quizzes-list'
-      : (kind === 'activities'
-        ? 'admin-activities-list'
-        : (kind === 'labs' ? 'admin-labs-list' : 'admin-projects-list'));
+      : (kind === 'activities' ? 'admin-activities-list' : 'admin-projects-list');
     var countId = kind === 'quizzes'
       ? 'admin-quizzes-count'
-      : (kind === 'activities'
-        ? 'admin-activities-count'
-        : (kind === 'labs' ? 'admin-labs-count' : 'admin-projects-count'));
+      : (kind === 'activities' ? 'admin-activities-count' : 'admin-projects-count');
     var editingId = kind === 'quizzes'
       ? editingQuizId
-      : (kind === 'activities'
-        ? editingActivityId
-        : (kind === 'labs' ? editingLabId : editingProjectId));
-    var datePrefix = kind === 'quizzes'
-      ? 'Taken'
-      : (kind === 'labs' ? 'Submitted' : 'Completed');
+      : (kind === 'activities' ? editingActivityId : editingProjectId);
     var noun = kind === 'quizzes'
       ? (list.length === 1 ? 'quiz' : 'quizzes')
       : (kind === 'projects'
@@ -166,6 +170,23 @@
       var isEditing = item.id === editingId;
       var isFirst = index === 0;
       var isLast = index === list.length - 1;
+
+      var thumbSrc = '';
+      var metaLine = '';
+      if (kind === 'quizzes') {
+        thumbSrc = item.image || '';
+        metaLine = 'Taken: ' + UI.formatDate(item.date);
+      } else if (kind === 'activities') {
+        thumbSrc = item.coverImage || '';
+        metaLine = 'Completed: ' + UI.formatDate(item.date) + (item.pdfUrl ? ' • PDF' : '');
+      } else {
+        var shots = Array.isArray(item.screenshots) ? item.screenshots : [];
+        var docs = Array.isArray(item.documents) ? item.documents : [];
+        thumbSrc = shots[0] || '';
+        metaLine = shots.length + ' shot' + (shots.length === 1 ? '' : 's') +
+          ' • ' + docs.length + ' PDF doc' + (docs.length === 1 ? '' : 's');
+      }
+
       return (
         '<article class="admin-item-card' + (isEditing ? ' is-editing' : '') + '" ' +
           'draggable="true" data-sort-kind="' + kind + '" data-sort-index="' + index + '" data-item-id="' + UI.escapeHtml(item.id) + '">' +
@@ -187,13 +208,13 @@
             '</div>' +
           '</div>' +
           '<div class="admin-item-thumb">' +
-            (item.image
-              ? '<img src="' + UI.escapeHtml(item.image) + '" alt="' + UI.escapeHtml(item.title) + '" draggable="false">'
-              : '<div style="height:100%;display:grid;place-items:center;color:var(--text-muted);font-size:var(--text-xs);">No image</div>') +
+            (thumbSrc
+              ? '<img src="' + UI.escapeHtml(thumbSrc) + '" alt="' + UI.escapeHtml(item.title) + '" draggable="false">'
+              : '<div style="height:100%;display:grid;place-items:center;color:var(--text-muted);font-size:var(--text-xs);">' + (kind === 'activities' ? 'PDF Document' : 'No preview') + '</div>') +
           '</div>' +
           '<div class="admin-item-body">' +
             '<h3 class="admin-item-title">' + UI.escapeHtml(item.title) + '</h3>' +
-            '<p class="admin-item-date tabular-nums">' + datePrefix + ': ' + UI.escapeHtml(UI.formatDate(item.date)) + '</p>' +
+            '<p class="admin-item-date tabular-nums">' + UI.escapeHtml(metaLine) + '</p>' +
           '</div>' +
           '<div class="admin-item-actions">' +
             '<button type="button" class="btn btn-secondary" data-edit-' + kind + '="' + UI.escapeHtml(item.id) + '">' + UI.ICONS.edit + '<span>Edit</span></button>' +
@@ -228,18 +249,7 @@
         removeBtn.disabled = true;
       }
     });
-  }
-
-  function renderSyncStatus() {
-    var pill = document.getElementById('sync-status-pill');
-    if (!pill || !state) return;
-    var isDraft = Boolean(state._isLocalDraft);
-    pill.innerHTML =
-      '<span class="section-count-dot" style="background:' +
-      (isDraft ? 'var(--accent-crimson-text)' : 'var(--status-success)') +
-      ';" aria-hidden="true"></span><span>' +
-      (isDraft ? 'Local Draft (Unpublished)' : 'Synced with Repo') +
-      '</span>';
+    renderSyncStatus();
   }
 
   function renderGitHubForm() {
@@ -256,13 +266,55 @@
     if (remEl) remEl.checked = cfg.rememberToken;
   }
 
+  function renderProjectComposerLists() {
+    var shotsBox = document.getElementById('project-shots-list');
+    if (shotsBox) {
+      if (!draftScreenshots.length) {
+        shotsBox.innerHTML = '<div style="grid-column:1 / -1;padding:12px;border:2px dashed var(--border-default);color:var(--text-muted);font-size:var(--text-xs);text-align:center;">No screenshots added yet.</div>';
+      } else {
+        shotsBox.innerHTML = draftScreenshots.map(function (src, idx) {
+          return (
+            '<div class="shot-chip-card">' +
+              '<img src="' + UI.escapeHtml(src) + '" alt="Project screenshot ' + (idx + 1) + '">' +
+              '<button type="button" class="shot-remove-btn" data-remove-shot="' + idx + '" aria-label="Remove screenshot ' + (idx + 1) + '">' +
+                UI.ICONS.close +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+    }
+
+    var docsBox = document.getElementById('project-docs-list');
+    if (docsBox) {
+      if (!draftDocuments.length) {
+        docsBox.innerHTML = '';
+      } else {
+        docsBox.innerHTML = draftDocuments.map(function (doc, idx) {
+          var fileDesc = /^data:application\/pdf/i.test(doc.pdfUrl || '')
+            ? 'Uploaded .PDF (ready to publish)'
+            : (doc.pdfUrl || 'No PDF attached');
+          return (
+            '<div class="doc-row-item">' +
+              '<div class="doc-row-info">' +
+                '<span class="doc-row-title">' + UI.escapeHtml(doc.title) + '</span>' +
+                '<span class="doc-row-file">' + UI.escapeHtml(fileDesc) + '</span>' +
+              '</div>' +
+              '<button type="button" class="btn btn-danger" style="min-height:34px;padding:0.35rem 0.7rem;" data-remove-doc="' + idx + '">Remove</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+    }
+  }
+
   function renderAllAdmin() {
     renderProfileForm();
     renderCollectionList('quizzes');
     renderCollectionList('activities');
-    renderCollectionList('labs');
     renderCollectionList('projects');
     renderExamForms();
+    renderProjectComposerLists();
     renderSyncStatus();
     renderGitHubForm();
   }
@@ -299,17 +351,18 @@
     document.getElementById('quiz-title').focus();
   }
 
-  /* ---------- Activity Form Helpers ---------- */
+  /* ---------- Activity (.PDF) Form Helpers ---------- */
   function resetActivityForm() {
     editingActivityId = null;
     document.getElementById('activity-id').value = '';
     document.getElementById('activity-title').value = '';
     document.getElementById('activity-date').value = '';
-    document.getElementById('activity-image-url').value = '';
+    document.getElementById('activity-pdf-url').value = '';
+    document.getElementById('activity-cover-data').value = '';
     document.getElementById('activity-form-title').textContent = 'Add New Activity';
     document.getElementById('activity-submit-btn').textContent = 'Create Activity';
     document.getElementById('activity-cancel-edit').hidden = true;
-    renderPreview('activity-image-preview', '', 'No cover selected');
+    renderPreview('activity-pdf-preview', '', 'Upload a .PDF to preview Page 1');
     showError('activity-error', '');
     renderCollectionList('activities');
   }
@@ -321,62 +374,40 @@
     document.getElementById('activity-id').value = found.id;
     document.getElementById('activity-title').value = found.title;
     document.getElementById('activity-date').value = found.date;
-    document.getElementById('activity-image-url').value = found.image;
+    document.getElementById('activity-pdf-url').value = found.pdfUrl || '';
+    document.getElementById('activity-cover-data').value = found.coverImage || '';
     document.getElementById('activity-form-title').textContent = 'Edit Activity';
     document.getElementById('activity-submit-btn').textContent = 'Save Activity Changes';
     document.getElementById('activity-cancel-edit').hidden = false;
-    renderPreview('activity-image-preview', found.image, 'No cover selected');
+    renderPreview('activity-pdf-preview', found.coverImage || '', found.pdfUrl ? 'PDF linked (Page 1 renders live)' : 'Upload a .PDF to preview Page 1');
     showError('activity-error', '');
     renderCollectionList('activities');
     document.getElementById('activity-title').focus();
   }
 
-  /* ---------- Lab Form Helpers ---------- */
-  function resetLabForm() {
-    editingLabId = null;
-    document.getElementById('lab-id').value = '';
-    document.getElementById('lab-title').value = '';
-    document.getElementById('lab-date').value = '';
-    document.getElementById('lab-image-url').value = '';
-    document.getElementById('lab-form-title').textContent = 'Add Laboratory Activity';
-    document.getElementById('lab-submit-btn').textContent = 'Create Activity';
-    document.getElementById('lab-cancel-edit').hidden = true;
-    renderPreview('lab-image-preview', '', 'No cover selected');
-    showError('lab-error', '');
-    renderCollectionList('labs');
+  /* ---------- Restructured Project Form Helpers ---------- */
+  function resetStagedDoc() {
+    stagedDocPdf = { pdfUrl: '', coverImage: '', fileName: '' };
+    document.getElementById('doc-title-input').value = '';
+    document.getElementById('doc-pdf-url-input').value = '';
+    document.getElementById('doc-pdf-file-label').textContent = 'Choose .PDF File';
   }
 
-  function startLabEdit(id) {
-    var found = state.labs.find(function (item) { return item.id === id; });
-    if (!found) return;
-    editingLabId = found.id;
-    document.getElementById('lab-id').value = found.id;
-    document.getElementById('lab-title').value = found.title;
-    document.getElementById('lab-date').value = found.date;
-    document.getElementById('lab-image-url').value = found.image;
-    document.getElementById('lab-form-title').textContent = 'Edit Laboratory Activity';
-    document.getElementById('lab-submit-btn').textContent = 'Save Activity Changes';
-    document.getElementById('lab-cancel-edit').hidden = false;
-    renderPreview('lab-image-preview', found.image, 'No cover selected');
-    showError('lab-error', '');
-    renderCollectionList('labs');
-    document.getElementById('lab-title').focus();
-  }
-
-  /* ---------- Project Form Helpers ---------- */
   function resetProjectForm() {
     editingProjectId = null;
+    draftScreenshots = [];
+    draftDocuments = [];
+    resetStagedDoc();
     document.getElementById('project-id').value = '';
     document.getElementById('project-title').value = '';
     document.getElementById('project-description').value = '';
-    document.getElementById('project-date').value = '';
-    document.getElementById('project-image-url').value = '';
-    document.getElementById('project-file-url').value = '';
+    document.getElementById('project-repo-url').value = '';
+    document.getElementById('project-shot-url-input').value = '';
     document.getElementById('project-form-title').textContent = 'Add New Project';
     document.getElementById('project-submit-btn').textContent = 'Create Project';
     document.getElementById('project-cancel-edit').hidden = true;
-    renderPreview('project-image-preview', '', 'No cover selected');
     showError('project-error', '');
+    renderProjectComposerLists();
     renderCollectionList('projects');
   }
 
@@ -384,17 +415,18 @@
     var found = (state.projects || []).find(function (item) { return item.id === id; });
     if (!found) return;
     editingProjectId = found.id;
+    draftScreenshots = (found.screenshots || []).slice();
+    draftDocuments = (found.documents || []).map(function (d) { return Object.assign({}, d); });
+    resetStagedDoc();
     document.getElementById('project-id').value = found.id;
     document.getElementById('project-title').value = found.title;
     document.getElementById('project-description').value = found.description || '';
-    document.getElementById('project-date').value = found.date;
-    document.getElementById('project-image-url').value = found.image;
-    document.getElementById('project-file-url').value = found.fileUrl || '';
+    document.getElementById('project-repo-url').value = found.repoUrl || '';
     document.getElementById('project-form-title').textContent = 'Edit Project';
     document.getElementById('project-submit-btn').textContent = 'Save Project Changes';
     document.getElementById('project-cancel-edit').hidden = false;
-    renderPreview('project-image-preview', found.image, 'No cover selected');
     showError('project-error', '');
+    renderProjectComposerLists();
     renderCollectionList('projects');
     document.getElementById('project-title').focus();
   }
@@ -416,9 +448,9 @@
     }
   }
 
-  /* ---------- Bind Forms & Actions ---------- */
+  /* ---------- Event Wiring ---------- */
   function bindEvents() {
-    // Login submit
+    // Login
     document.getElementById('login-form').addEventListener('submit', function (event) {
       event.preventDefault();
       var candidate = document.getElementById('login-password').value;
@@ -444,7 +476,7 @@
       UI.showToast('Signed out.', 'success');
     });
 
-    // Admin navigation tabs & CRUD / sort button actions
+    // Delegated Click Actions (Tabs, Sort Arrows, CRUD, Shot/Doc Removers)
     document.addEventListener('click', function (event) {
       var tabEl = event.target.closest('[data-admin-tab]');
       if (tabEl) {
@@ -470,11 +502,24 @@
         return;
       }
 
-      var editQuiz = event.target.closest('[data-edit-quizzes]');
-      if (editQuiz) {
-        startQuizEdit(editQuiz.getAttribute('data-edit-quizzes'));
+      var rmShot = event.target.closest('[data-remove-shot]');
+      if (rmShot) {
+        var sIdx = Number(rmShot.getAttribute('data-remove-shot'));
+        draftScreenshots.splice(sIdx, 1);
+        renderProjectComposerLists();
         return;
       }
+
+      var rmDoc = event.target.closest('[data-remove-doc]');
+      if (rmDoc) {
+        var dIdx = Number(rmDoc.getAttribute('data-remove-doc'));
+        draftDocuments.splice(dIdx, 1);
+        renderProjectComposerLists();
+        return;
+      }
+
+      var editQuiz = event.target.closest('[data-edit-quizzes]');
+      if (editQuiz) { startQuizEdit(editQuiz.getAttribute('data-edit-quizzes')); return; }
 
       var delQuiz = event.target.closest('[data-delete-quizzes]');
       if (delQuiz) {
@@ -496,10 +541,7 @@
       }
 
       var editActivity = event.target.closest('[data-edit-activities]');
-      if (editActivity) {
-        startActivityEdit(editActivity.getAttribute('data-edit-activities'));
-        return;
-      }
+      if (editActivity) { startActivityEdit(editActivity.getAttribute('data-edit-activities')); return; }
 
       var delActivity = event.target.closest('[data-delete-activities]');
       if (delActivity) {
@@ -520,36 +562,8 @@
         return;
       }
 
-      var editLab = event.target.closest('[data-edit-labs]');
-      if (editLab) {
-        startLabEdit(editLab.getAttribute('data-edit-labs'));
-        return;
-      }
-
-      var delLab = event.target.closest('[data-delete-labs]');
-      if (delLab) {
-        var lId = delLab.getAttribute('data-delete-labs');
-        UI.confirmAction({
-          title: 'Delete laboratory activity?',
-          message: 'This laboratory activity will be permanently removed from your portfolio.',
-          confirmLabel: 'Delete Activity'
-        }).then(function (ok) {
-          if (!ok) return;
-          Store.deleteLab(lId).then(function (nextState) {
-            state = nextState;
-            if (editingLabId === lId) resetLabForm();
-            else renderCollectionList('labs');
-            UI.showToast('Laboratory activity deleted.', 'success');
-          });
-        });
-        return;
-      }
-
       var editProject = event.target.closest('[data-edit-projects]');
-      if (editProject) {
-        startProjectEdit(editProject.getAttribute('data-edit-projects'));
-        return;
-      }
+      if (editProject) { startProjectEdit(editProject.getAttribute('data-edit-projects')); return; }
 
       var delProject = event.target.closest('[data-delete-projects]');
       if (delProject) {
@@ -570,7 +584,7 @@
       }
     });
 
-    // Drag-and-drop manual sorting across collection grids
+    // Drag-and-Drop Manual Sorting
     function clearDragMarkers() {
       document.querySelectorAll('.admin-item-card.is-dragging, .admin-item-card.is-drag-over').forEach(function (el) {
         el.classList.remove('is-dragging', 'is-drag-over');
@@ -639,14 +653,13 @@
       clearDragMarkers();
     });
 
-    // Profile image uploads & clear
+    // Profile
     bindImageUpload('profile-photo-file', 'profile-photo-url', 'profile-photo-preview', 'No photo');
     document.getElementById('profile-photo-clear').addEventListener('click', function () {
       document.getElementById('profile-photo-url').value = '';
       renderPreview('profile-photo-preview', '', 'No photo');
     });
 
-    // Save Profile
     document.getElementById('profile-form').addEventListener('submit', function (event) {
       event.preventDefault();
       var name = document.getElementById('profile-name').value.trim();
@@ -669,7 +682,7 @@
         });
     });
 
-    // Quiz Form
+    // Quizzes
     bindImageUpload('quiz-image-file', 'quiz-image-url', 'quiz-image-preview', 'No cover selected');
     document.getElementById('quiz-cancel-edit').addEventListener('click', resetQuizForm);
     document.getElementById('quiz-form').addEventListener('submit', function (event) {
@@ -696,22 +709,75 @@
         });
     });
 
-    // Activity Form
-    bindImageUpload('activity-image-file', 'activity-image-url', 'activity-image-preview', 'No cover selected');
+    // Activities (.PDF Upload + Automatic Page-1 Cover Render)
+    var actPdfFile = document.getElementById('activity-pdf-file');
+    var actPdfUrl = document.getElementById('activity-pdf-url');
+    var actCoverData = document.getElementById('activity-cover-data');
+
+    actPdfFile.addEventListener('change', function () {
+      var file = actPdfFile.files && actPdfFile.files[0];
+      if (!file) return;
+      renderPreview('activity-pdf-preview', '', 'Rendering PDF Page 1...');
+      Store.readPdfFile(file)
+        .then(function (res) {
+          actPdfUrl.value = res.dataUrl;
+          return UI.renderPdfFirstPage(res.dataUrl, 960)
+            .then(function (page1Cover) {
+              actCoverData.value = page1Cover;
+              renderPreview('activity-pdf-preview', page1Cover, 'PDF loaded');
+              UI.showToast('PDF loaded — Page 1 set as cover.', 'success');
+            })
+            .catch(function () {
+              actCoverData.value = '';
+              renderPreview('activity-pdf-preview', '', 'PDF ready (' + res.fileName + ')');
+              UI.showToast('PDF loaded (page-1 preview renders online).', 'success');
+            });
+        })
+        .catch(function (err) {
+          renderPreview('activity-pdf-preview', '', 'Upload a .PDF to preview Page 1');
+          UI.showToast(err.message || 'Could not read PDF file.', 'error');
+        })
+        .finally(function () {
+          actPdfFile.value = '';
+        });
+    });
+
+    actPdfUrl.addEventListener('change', function () {
+      var val = actPdfUrl.value.trim();
+      if (!val || /^data:application\/pdf/i.test(val)) return;
+      actCoverData.value = '';
+      renderPreview('activity-pdf-preview', '', 'Rendering PDF Page 1...');
+      UI.renderPdfFirstPage(val, 960)
+        .then(function (page1Cover) {
+          actCoverData.value = page1Cover;
+          renderPreview('activity-pdf-preview', page1Cover, 'PDF loaded');
+        })
+        .catch(function () {
+          renderPreview('activity-pdf-preview', '', 'PDF path linked');
+        });
+    });
+
     document.getElementById('activity-cancel-edit').addEventListener('click', resetActivityForm);
     document.getElementById('activity-form').addEventListener('submit', function (event) {
       event.preventDefault();
       var id = document.getElementById('activity-id').value.trim();
       var title = document.getElementById('activity-title').value.trim();
       var date = document.getElementById('activity-date').value.trim();
-      var image = document.getElementById('activity-image-url').value.trim();
+      var pdfUrl = actPdfUrl.value.trim();
+      var coverImage = actCoverData.value.trim();
 
-      if (!title || !date || !image) {
-        showError('activity-error', 'Please provide an activity title, date completed, and cover image.');
+      if (!title || !date || (!pdfUrl && !coverImage)) {
+        showError('activity-error', 'Please provide an activity title, completion date, and upload a .PDF file.');
         return;
       }
       showError('activity-error', '');
-      Store.upsertActivity({ id: id || undefined, title: title, date: date, image: image })
+      Store.upsertActivity({
+        id: id || undefined,
+        title: title,
+        date: date,
+        pdfUrl: pdfUrl,
+        coverImage: coverImage
+      })
         .then(function (nextState) {
           state = nextState;
           var wasEdit = Boolean(id);
@@ -723,57 +789,106 @@
         });
     });
 
-    // Lab Activity Form
-    bindImageUpload('lab-image-file', 'lab-image-url', 'lab-image-preview', 'No cover selected');
-    document.getElementById('lab-cancel-edit').addEventListener('click', resetLabForm);
-    document.getElementById('lab-form').addEventListener('submit', function (event) {
-      event.preventDefault();
-      var id = document.getElementById('lab-id').value.trim();
-      var title = document.getElementById('lab-title').value.trim();
-      var date = document.getElementById('lab-date').value.trim();
-      var image = document.getElementById('lab-image-url').value.trim();
-
-      if (!title || !date || !image) {
-        showError('lab-error', 'Please provide an activity title, date of submission, and cover image.');
-        return;
-      }
-      showError('lab-error', '');
-      Store.upsertLab({ id: id || undefined, title: title, date: date, image: image })
-        .then(function (nextState) {
-          state = nextState;
-          var wasEdit = Boolean(id);
-          resetLabForm();
-          UI.showToast(wasEdit ? 'Laboratory activity updated.' : 'Laboratory activity created.', 'success');
+    // Projects — Multi-Screenshots Upload & URL Add
+    var shotsFileInput = document.getElementById('project-shots-file');
+    shotsFileInput.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(shotsFileInput.files || []);
+      if (!files.length) return;
+      Promise.all(files.map(function (f) { return Store.readAndCompressImage(f); }))
+        .then(function (dataUrls) {
+          dataUrls.forEach(function (url) { draftScreenshots.push(url); });
+          renderProjectComposerLists();
+          UI.showToast(dataUrls.length + ' screenshot(s) added.', 'success');
         })
         .catch(function (err) {
-          showError('lab-error', err.message || 'Could not save laboratory activity.');
+          UI.showToast(err.message || 'Could not read screenshot.', 'error');
+        })
+        .finally(function () {
+          shotsFileInput.value = '';
         });
     });
 
-    // Project Form
-    bindImageUpload('project-image-file', 'project-image-url', 'project-image-preview', 'No cover selected');
+    document.getElementById('project-shot-add-url').addEventListener('click', function () {
+      var input = document.getElementById('project-shot-url-input');
+      var url = input.value.trim();
+      if (!url) return;
+      draftScreenshots.push(url);
+      input.value = '';
+      renderProjectComposerLists();
+    });
+
+    // Projects — Supporting Documents (.PDF) Stager & Adder
+    var docPdfFile = document.getElementById('doc-pdf-file');
+    var docPdfUrlInput = document.getElementById('doc-pdf-url-input');
+    docPdfFile.addEventListener('change', function () {
+      var file = docPdfFile.files && docPdfFile.files[0];
+      if (!file) return;
+      document.getElementById('doc-pdf-file-label').textContent = 'Processing PDF...';
+      Store.readPdfFile(file)
+        .then(function (res) {
+          stagedDocPdf.pdfUrl = res.dataUrl;
+          stagedDocPdf.fileName = res.fileName;
+          docPdfUrlInput.value = res.fileName;
+          document.getElementById('doc-pdf-file-label').textContent = 'PDF Ready: ' + res.fileName;
+          return UI.renderPdfFirstPage(res.dataUrl, 480)
+            .then(function (thumb) { stagedDocPdf.coverImage = thumb; })
+            .catch(function () { stagedDocPdf.coverImage = ''; });
+        })
+        .catch(function (err) {
+          document.getElementById('doc-pdf-file-label').textContent = 'Choose .PDF File';
+          UI.showToast(err.message || 'Could not read PDF.', 'error');
+        })
+        .finally(function () {
+          docPdfFile.value = '';
+        });
+    });
+
+    document.getElementById('doc-add-btn').addEventListener('click', function () {
+      var titleInput = document.getElementById('doc-title-input');
+      var docTitle = titleInput.value.trim();
+      var manualUrl = docPdfUrlInput.value.trim();
+      var finalPdfUrl = stagedDocPdf.pdfUrl || manualUrl;
+
+      if (!docTitle || !finalPdfUrl) {
+        showError('project-error', 'Enter a supporting document title and choose a .PDF file before adding.');
+        return;
+      }
+      showError('project-error', '');
+      draftDocuments.push({
+        id: 'doc-' + Date.now().toString(36),
+        title: docTitle,
+        pdfUrl: finalPdfUrl,
+        coverImage: stagedDocPdf.coverImage || ''
+      });
+      resetStagedDoc();
+      renderProjectComposerLists();
+      UI.showToast('Supporting document attached.', 'success');
+    });
+
     document.getElementById('project-cancel-edit').addEventListener('click', resetProjectForm);
     document.getElementById('project-form').addEventListener('submit', function (event) {
       event.preventDefault();
       var id = document.getElementById('project-id').value.trim();
       var title = document.getElementById('project-title').value.trim();
       var description = document.getElementById('project-description').value.trim();
-      var date = document.getElementById('project-date').value.trim();
-      var image = document.getElementById('project-image-url').value.trim();
-      var fileUrl = document.getElementById('project-file-url').value.trim();
+      var repoUrl = document.getElementById('project-repo-url').value.trim();
 
-      if (!title || !date || !image) {
-        showError('project-error', 'Please provide a project title, date completed, and cover image.');
+      if (!title) {
+        showError('project-error', 'Project title is required.');
+        return;
+      }
+      if (!draftScreenshots.length) {
+        showError('project-error', 'Please add at least one project screenshot preview.');
         return;
       }
       showError('project-error', '');
       Store.upsertProject({
         id: id || undefined,
         title: title,
+        screenshots: draftScreenshots.slice(),
         description: description,
-        date: date,
-        image: image,
-        fileUrl: fileUrl
+        repoUrl: repoUrl,
+        documents: draftDocuments.slice()
       })
         .then(function (nextState) {
           state = nextState;
@@ -786,7 +901,7 @@
         });
     });
 
-    // Major Examinations (Midterms & Finals)
+    // Major Examinations (Fixed Midterms & Finals)
     ['midterms', 'finals'].forEach(function (slot) {
       var label = slot === 'midterms' ? 'Midterms' : 'Finals';
       bindImageUpload('exam-' + slot + '-file', 'exam-' + slot + '-url', 'exam-' + slot + '-preview', 'Placeholder active');
@@ -861,7 +976,7 @@
         });
     });
 
-    // Direct Publish to GitHub Pages (Contents API)
+    // Direct Publish to GitHub Pages
     var ghForm = document.getElementById('github-publish-form');
     if (ghForm) {
       ghForm.addEventListener('submit', function (event) {
@@ -892,7 +1007,7 @@
             renderAllAdmin();
             var uploadedCount = result.uploadedFiles.length;
             var summary = uploadedCount
-              ? 'Published ' + uploadedCount + ' image(s) + data/portfolio.json to GitHub!'
+              ? 'Published ' + uploadedCount + ' file(s) + data/portfolio.json to GitHub!'
               : 'Published data/portfolio.json to GitHub!';
             UI.showToast(summary, 'success');
           })
@@ -908,7 +1023,7 @@
       });
     }
 
-    // Export GitHub Pages data/portfolio.json
+    // Export data/portfolio.json
     document.getElementById('export-backup-btn').addEventListener('click', function () {
       var manifest = Store.buildPublishManifest(state);
       var blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
@@ -938,7 +1053,6 @@
               state = nextState;
               resetQuizForm();
               resetActivityForm();
-              resetLabForm();
               resetProjectForm();
               renderAllAdmin();
               UI.showToast('Synced with data/portfolio.json.', 'success');
@@ -950,7 +1064,7 @@
       });
     }
 
-    // Import Backup
+    // Import JSON
     document.getElementById('import-backup-file').addEventListener('change', function (event) {
       var file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -976,14 +1090,14 @@
     document.getElementById('reset-defaults-btn').addEventListener('click', function () {
       UI.confirmAction({
         title: 'Reset to default sample data?',
-        message: 'This replaces your profile, quizzes, laboratory activities, projects, major exams, and password with the original sample values.',
+        message: 'This replaces your profile, quizzes, activities, projects, major exams, and password with the repository defaults.',
         confirmLabel: 'Reset Portfolio'
       }).then(function (ok) {
         if (!ok) return;
         Store.resetToDefaults().then(function (nextState) {
           state = nextState;
           resetQuizForm();
-          resetLabForm();
+          resetActivityForm();
           resetProjectForm();
           renderAllAdmin();
           UI.showToast('Default sample data restored.', 'success');

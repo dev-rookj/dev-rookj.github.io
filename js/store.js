@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Portfolio Store — Zero-Backend Persistence, Auth Hashing & Image Handling
-   Works seamlessly on static hosting (HTTP/HTTPS) and direct file:// viewing.
+   Portfolio Store — Zero-Backend Persistence, Auth Hashing, PDF & Image
+   Handling, and GitHub Contents API Direct Publishing
    ========================================================================== */
 
 (function () {
@@ -29,7 +29,6 @@
     profile: 'uploads/profile/',
     quizzes: 'uploads/quizzes/',
     activities: 'uploads/activities/',
-    labs: 'uploads/labs/',
     projects: 'uploads/projects/',
     exams: 'uploads/exams/'
   };
@@ -128,33 +127,27 @@
   /* ---------- Default Sample Data ---------- */
   function createDefaultState() {
     return {
-      version: 1,
-      publishedAt: '2026-12-22T09:40:00Z',
+      version: 2,
+      publishedAt: '2026-12-22T16:00:00.000Z',
       _isLocalDraft: false,
       passwordHash: sha256(DEFAULT_PASSWORD),
       profile: {
-        name: 'Miguel Santos',
+        name: 'Tan, Jefferson Michael R.',
         description: 'Computer Science undergraduate documenting coursework for DCIT 26 (Application Development & Emerging Technologies). Focused on clean front-end engineering, responsive interface layout, and structured web architecture.',
-        photo: 'assets/profile-avatar.svg'
+        photo: 'uploads/profile/avatar-mxyt3iq6.jpg'
       },
       quizzes: [
         {
-          id: 'quiz-01',
-          title: 'Quiz 1: Semantic HTML & CSS Cascade',
-          date: '2026-09-18',
-          image: 'assets/quiz-html-css.svg'
+          id: 'quizzes-mxytedyq-yur7i',
+          title: 'Quiz #2',
+          date: '2026-10-06',
+          image: 'uploads/quizzes/quizzes-mxytedyq-yur7i-mxytfxnr.jpg'
         },
         {
-          id: 'quiz-02',
-          title: 'Quiz 2: JavaScript DOM & Event Delegation',
-          date: '2026-10-02',
-          image: 'assets/quiz-js-dom.svg'
-        },
-        {
-          id: 'quiz-03',
-          title: 'Quiz 3: Responsive Grids & Breakpoints',
-          date: '2026-10-16',
-          image: 'assets/quiz-responsive.svg'
+          id: 'quizzes-mxytc9cr-20zs4',
+          title: 'Quiz #1',
+          date: '2026-08-25',
+          image: 'uploads/quizzes/quizzes-mxytc9cr-20zs4-mxytfxnr.jpg'
         }
       ],
       activities: [
@@ -162,51 +155,33 @@
           id: 'act-01',
           title: 'Activity 1: Interface Critique & Accessibility Audit',
           date: '2026-09-21',
-          image: 'assets/activity-ui-critique.svg'
+          pdfUrl: '',
+          coverImage: 'assets/activity-ui-critique.svg'
         },
         {
           id: 'act-02',
           title: 'Activity 2: Git Workflow & GitHub Pages Publishing',
           date: '2026-10-12',
-          image: 'assets/activity-git-workflow.svg'
-        }
-      ],
-      labs: [
-        {
-          id: 'lab-01',
-          title: 'Lab 1: Semantic Portfolio Wireframe',
-          date: '2026-09-25',
-          image: 'assets/lab-semantic-layout.svg'
-        },
-        {
-          id: 'lab-02',
-          title: 'Lab 2: Interactive Hover Cards & Lightbox',
-          date: '2026-10-09',
-          image: 'assets/lab-interactive-ui.svg'
-        },
-        {
-          id: 'lab-03',
-          title: 'Lab 3: Client-Side Storage CRUD Module',
-          date: '2026-10-23',
-          image: 'assets/lab-storage-crud.svg'
+          pdfUrl: '',
+          coverImage: 'assets/activity-git-workflow.svg'
         }
       ],
       projects: [
         {
           id: 'proj-01',
           title: 'Coursework Portfolio Web App',
-          description: 'Responsive HTML, CSS, and JavaScript student portfolio featuring click-to-zoom previews and a password-protected Student Panel.',
-          date: '2026-11-04',
-          image: 'assets/project-portfolio-site.svg',
-          fileUrl: ''
+          screenshots: ['assets/project-portfolio-site.svg'],
+          description: 'Responsive HTML, CSS, and JavaScript student portfolio featuring a 3D-flat terminal UI, click-to-zoom previews, and a password-protected Student Panel with direct GitHub Pages publishing.',
+          repoUrl: 'https://github.com/dev-rookj/dev-rookj.github.io',
+          documents: []
         },
         {
           id: 'proj-02',
           title: 'Study Schedule & Task Board',
-          description: 'Offline-first student Kanban tracker built to organize lab submissions, quiz reviews, and exam milestones.',
-          date: '2026-11-18',
-          image: 'assets/project-task-tracker.svg',
-          fileUrl: ''
+          screenshots: ['assets/project-task-tracker.svg'],
+          description: 'Offline-first student Kanban tracker built to organize coursework activities, quiz reviews, and exam milestones.',
+          repoUrl: '',
+          documents: []
         }
       ],
       exams: {
@@ -237,18 +212,52 @@
       return { image: img, date: dt };
     }
 
-    function normalizeList(list) {
+    function normalizeQuizzes(list) {
       if (!Array.isArray(list)) return [];
       return list
         .filter(function (item) { return item && typeof item === 'object'; })
         .map(function (item, idx) {
           return {
-            id: typeof item.id === 'string' && item.id ? item.id : ('item-' + Date.now() + '-' + idx),
-            title: typeof item.title === 'string' ? item.title : 'Untitled Entry',
+            id: typeof item.id === 'string' && item.id ? item.id : ('quiz-' + Date.now() + '-' + idx),
+            title: typeof item.title === 'string' ? item.title : 'Untitled Quiz',
             date: typeof item.date === 'string' ? item.date : '',
             image: typeof item.image === 'string' ? item.image : ''
           };
         });
+    }
+
+    function normalizeActivities(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .filter(function (item) { return item && typeof item === 'object'; })
+        .map(function (item, idx) {
+          var pdf = typeof item.pdfUrl === 'string' ? item.pdfUrl.trim() : '';
+          var cover = typeof item.coverImage === 'string'
+            ? item.coverImage.trim()
+            : (typeof item.image === 'string' ? item.image.trim() : '');
+          return {
+            id: typeof item.id === 'string' && item.id ? item.id : ('act-' + Date.now() + '-' + idx),
+            title: typeof item.title === 'string' ? item.title : 'Untitled Activity',
+            date: typeof item.date === 'string' ? item.date : '',
+            pdfUrl: pdf,
+            coverImage: cover
+          };
+        });
+    }
+
+    function normalizeDocuments(docs) {
+      if (!Array.isArray(docs)) return [];
+      return docs
+        .filter(function (doc) { return doc && typeof doc === 'object'; })
+        .map(function (doc, idx) {
+          return {
+            id: typeof doc.id === 'string' && doc.id ? doc.id : ('doc-' + Date.now() + '-' + idx),
+            title: typeof doc.title === 'string' && doc.title.trim() ? doc.title.trim() : 'Supporting Document',
+            pdfUrl: typeof doc.pdfUrl === 'string' ? doc.pdfUrl.trim() : '',
+            coverImage: typeof doc.coverImage === 'string' ? doc.coverImage.trim() : ''
+          };
+        })
+        .filter(function (doc) { return Boolean(doc.title || doc.pdfUrl); });
     }
 
     function normalizeProjects(list) {
@@ -256,19 +265,32 @@
       return list
         .filter(function (item) { return item && typeof item === 'object'; })
         .map(function (item, idx) {
+          var screenshots = [];
+          if (Array.isArray(item.screenshots)) {
+            screenshots = item.screenshots
+              .filter(function (s) { return typeof s === 'string' && s.trim(); })
+              .map(function (s) { return s.trim(); });
+          } else if (typeof item.image === 'string' && item.image.trim()) {
+            screenshots = [item.image.trim()];
+          }
+
+          var repoUrl = typeof item.repoUrl === 'string'
+            ? item.repoUrl.trim()
+            : (typeof item.fileUrl === 'string' && /github\.com/i.test(item.fileUrl) ? item.fileUrl.trim() : '');
+
           return {
             id: typeof item.id === 'string' && item.id ? item.id : ('proj-' + Date.now() + '-' + idx),
             title: typeof item.title === 'string' ? item.title : 'Untitled Project',
+            screenshots: screenshots,
             description: typeof item.description === 'string' ? item.description : '',
-            date: typeof item.date === 'string' ? item.date : '',
-            image: typeof item.image === 'string' ? item.image : '',
-            fileUrl: typeof item.fileUrl === 'string' ? item.fileUrl : ''
+            repoUrl: repoUrl,
+            documents: normalizeDocuments(item.documents)
           };
         });
     }
 
     return {
-      version: 1,
+      version: 2,
       publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : defaults.publishedAt,
       _isLocalDraft: Boolean(raw._isLocalDraft),
       passwordHash: typeof raw.passwordHash === 'string' && raw.passwordHash.length === 64
@@ -279,9 +301,8 @@
         description: typeof profile.description === 'string' ? profile.description : '',
         photo: typeof profile.photo === 'string' ? profile.photo : ''
       },
-      quizzes: Array.isArray(raw.quizzes) ? normalizeList(raw.quizzes) : defaults.quizzes,
-      activities: Array.isArray(raw.activities) ? normalizeList(raw.activities) : defaults.activities,
-      labs: Array.isArray(raw.labs) ? normalizeList(raw.labs) : defaults.labs,
+      quizzes: Array.isArray(raw.quizzes) ? normalizeQuizzes(raw.quizzes) : defaults.quizzes,
+      activities: Array.isArray(raw.activities) ? normalizeActivities(raw.activities) : defaults.activities,
       projects: Array.isArray(raw.projects) ? normalizeProjects(raw.projects) : defaults.projects,
       exams: {
         midterms: 'midterms' in exams ? normalizeExam(exams.midterms) : defaults.exams.midterms,
@@ -370,7 +391,7 @@
   function broadcastUpdate() {
     try {
       window.localStorage.setItem(LS_SYNC_KEY, String(Date.now()));
-    } catch (e) { /* ignore quota */ }
+    } catch (e) { /* ignore */ }
     if (channel) {
       try { channel.postMessage({ type: 'state-updated', ts: Date.now() }); } catch (e) { /* ignore */ }
     }
@@ -441,7 +462,7 @@
     if (canUseIndexedDB()) {
       return idbSet(clean)
         .then(function () {
-          try { lsSet(clean); } catch (e) { /* large images live safely in IndexedDB */ }
+          try { lsSet(clean); } catch (e) { /* large files live safely in IndexedDB */ }
           broadcastUpdate();
           return clean;
         })
@@ -458,7 +479,7 @@
         broadcastUpdate();
         resolve(clean);
       } catch (err) {
-        reject(new Error('Storage limit reached. Try a smaller image or remove unused uploads.'));
+        reject(new Error('Storage limit reached. Try a smaller file or publish to GitHub first.'));
       }
     });
   }
@@ -477,6 +498,90 @@
     delete clean._isLocalDraft;
     clean.publishedAt = new Date().toISOString();
     return clean;
+  }
+
+  /* ---------- File Readers: Images & PDFs ---------- */
+  function readAndCompressImage(file, maxDimension, quality) {
+    maxDimension = maxDimension || 1400;
+    quality = quality || 0.84;
+
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+        reject(new Error('Please choose a valid image file (PNG, JPG, WebP, or SVG).'));
+        return;
+      }
+
+      var reader = new FileReader();
+      reader.onerror = function () {
+        reject(new Error('Could not read the selected image file.'));
+      };
+      reader.onload = function (ev) {
+        var dataUrl = ev.target.result;
+        if (file.type === 'image/svg+xml' || file.size < 140 * 1024) {
+          resolve(dataUrl);
+          return;
+        }
+
+        var img = new Image();
+        img.onerror = function () { resolve(dataUrl); };
+        img.onload = function () {
+          var width = img.naturalWidth || img.width;
+          var height = img.naturalHeight || img.height;
+          if (width > maxDimension || height > maxDimension) {
+            if (width >= height) {
+              height = Math.round((height * maxDimension) / width);
+              width = maxDimension;
+            } else {
+              width = Math.round((width * maxDimension) / height);
+              height = maxDimension;
+            }
+          }
+
+          var canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(dataUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          try {
+            var compressed = canvas.toDataURL('image/jpeg', quality);
+            resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+          } catch (e) {
+            resolve(dataUrl);
+          }
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readPdfFile(file) {
+    return new Promise(function (resolve, reject) {
+      var isPdf = file && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''));
+      if (!isPdf) {
+        reject(new Error('Please choose a valid .PDF file.'));
+        return;
+      }
+      if (file.size > 24 * 1024 * 1024) {
+        reject(new Error('PDF exceeds 24 MB. Please compress the PDF before uploading.'));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () {
+        reject(new Error('Could not read the selected PDF file.'));
+      };
+      reader.onload = function (ev) {
+        resolve({
+          dataUrl: ev.target.result,
+          fileName: file.name || 'document.pdf'
+        });
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
   /* ---------- GitHub Pages Direct Publisher (Contents API — Zero Backend) ---------- */
@@ -507,7 +612,7 @@
         token: cfg.rememberToken ? String(cfg.token || '').trim() : ''
       };
       window.localStorage.setItem(LS_GH_CFG_KEY, JSON.stringify(payload));
-    } catch (e) { /* ignore storage restrictions */ }
+    } catch (e) { /* ignore */ }
   }
 
   function utf8ToBase64(str) {
@@ -520,16 +625,22 @@
     return window.btoa(binary);
   }
 
-  function parseDataUrlImage(dataUrl) {
-    var match = /^data:image\/([a-zA-Z0-9.+-]+);base64,(.+)$/.exec(String(dataUrl || ''));
-    if (!match) return null;
-    var subtype = match[1].toLowerCase();
-    var ext = 'png';
-    if (subtype === 'jpeg' || subtype === 'jpg') ext = 'jpg';
-    else if (subtype === 'webp') ext = 'webp';
-    else if (subtype === 'gif') ext = 'gif';
-    else if (subtype.indexOf('svg') !== -1) ext = 'svg';
-    return { ext: ext, base64: match[2] };
+  function parseDataUrlAsset(dataUrl) {
+    var imgMatch = /^data:image\/([a-zA-Z0-9.+-]+);base64,(.+)$/.exec(String(dataUrl || ''));
+    if (imgMatch) {
+      var subtype = imgMatch[1].toLowerCase();
+      var ext = 'png';
+      if (subtype === 'jpeg' || subtype === 'jpg') ext = 'jpg';
+      else if (subtype === 'webp') ext = 'webp';
+      else if (subtype === 'gif') ext = 'gif';
+      else if (subtype.indexOf('svg') !== -1) ext = 'svg';
+      return { ext: ext, base64: imgMatch[2] };
+    }
+    var pdfMatch = /^data:application\/pdf(?:;[^,]*)?;base64,(.+)$/i.exec(String(dataUrl || ''));
+    if (pdfMatch) {
+      return { ext: 'pdf', base64: pdfMatch[1] };
+    }
+    return null;
   }
 
   function sanitizeSlug(value, fallback) {
@@ -617,8 +728,8 @@
     var uploadTasks = [];
     var stamp = Date.now().toString(36);
 
-    function queueImageIfDataUrl(holder, prop, folder, baseName) {
-      var parsed = parseDataUrlImage(holder[prop]);
+    function queueAssetIfDataUrl(holder, prop, folder, baseName) {
+      var parsed = parseDataUrlAsset(holder[prop]);
       if (!parsed) return;
       var targetPath = folder + sanitizeSlug(baseName, 'upload') + '-' + stamp + '.' + parsed.ext;
       uploadTasks.push({
@@ -629,32 +740,50 @@
     }
 
     if (manifest.profile && manifest.profile.photo) {
-      queueImageIfDataUrl(manifest.profile, 'photo', ALLOCATED_UPLOAD_PATHS.profile, 'avatar');
+      queueAssetIfDataUrl(manifest.profile, 'photo', ALLOCATED_UPLOAD_PATHS.profile, 'avatar');
     }
+
     manifest.quizzes.forEach(function (item) {
-      queueImageIfDataUrl(item, 'image', ALLOCATED_UPLOAD_PATHS.quizzes, item.id || item.title);
+      queueAssetIfDataUrl(item, 'image', ALLOCATED_UPLOAD_PATHS.quizzes, item.id || item.title);
     });
+
     manifest.activities.forEach(function (item) {
-      queueImageIfDataUrl(item, 'image', ALLOCATED_UPLOAD_PATHS.activities, item.id || item.title);
+      var slug = item.id || item.title;
+      queueAssetIfDataUrl(item, 'pdfUrl', ALLOCATED_UPLOAD_PATHS.activities, slug);
+      queueAssetIfDataUrl(item, 'coverImage', ALLOCATED_UPLOAD_PATHS.activities, slug + '-cover');
     });
-    manifest.labs.forEach(function (item) {
-      queueImageIfDataUrl(item, 'image', ALLOCATED_UPLOAD_PATHS.labs, item.id || item.title);
+
+    manifest.projects.forEach(function (project) {
+      var pSlug = project.id || project.title;
+      (project.screenshots || []).forEach(function (shot, idx) {
+        var parsed = parseDataUrlAsset(shot);
+        if (!parsed) return;
+        var targetPath = ALLOCATED_UPLOAD_PATHS.projects + sanitizeSlug(pSlug + '-shot-' + (idx + 1), 'shot') + '-' + stamp + '.' + parsed.ext;
+        uploadTasks.push({
+          path: targetPath,
+          base64: parsed.base64,
+          applyPath: function () { project.screenshots[idx] = targetPath; }
+        });
+      });
+      (project.documents || []).forEach(function (doc, idx) {
+        var dSlug = pSlug + '-doc-' + (idx + 1) + '-' + (doc.title || 'file');
+        queueAssetIfDataUrl(doc, 'pdfUrl', ALLOCATED_UPLOAD_PATHS.projects, dSlug);
+        queueAssetIfDataUrl(doc, 'coverImage', ALLOCATED_UPLOAD_PATHS.projects, dSlug + '-cover');
+      });
     });
-    manifest.projects.forEach(function (item) {
-      queueImageIfDataUrl(item, 'image', ALLOCATED_UPLOAD_PATHS.projects, item.id || item.title);
-    });
+
     if (manifest.exams.midterms && manifest.exams.midterms.image) {
-      queueImageIfDataUrl(manifest.exams.midterms, 'image', ALLOCATED_UPLOAD_PATHS.exams, 'midterms');
+      queueAssetIfDataUrl(manifest.exams.midterms, 'image', ALLOCATED_UPLOAD_PATHS.exams, 'midterms');
     }
     if (manifest.exams.finals && manifest.exams.finals.image) {
-      queueImageIfDataUrl(manifest.exams.finals, 'image', ALLOCATED_UPLOAD_PATHS.exams, 'finals');
+      queueAssetIfDataUrl(manifest.exams.finals, 'image', ALLOCATED_UPLOAD_PATHS.exams, 'finals');
     }
 
     var chain = Promise.resolve();
     uploadTasks.forEach(function (task, index) {
       chain = chain.then(function () {
         if (onProgress) {
-          onProgress('Uploading image ' + (index + 1) + '/' + uploadTasks.length + ': ' + task.path);
+          onProgress('Uploading file ' + (index + 1) + '/' + uploadTasks.length + ': ' + task.path);
         }
         return ghPutFile(cfg, task.path, task.base64, 'upload: ' + task.path).then(function () {
           task.applyPath();
@@ -693,65 +822,6 @@
         }
       });
     }
-  }
-
-  /* ---------- Image File Reader & Client-Side Compression ---------- */
-  function readAndCompressImage(file, maxDimension, quality) {
-    maxDimension = maxDimension || 1400;
-    quality = quality || 0.84;
-
-    return new Promise(function (resolve, reject) {
-      if (!file || !file.type || file.type.indexOf('image/') !== 0) {
-        reject(new Error('Please choose a valid image file (PNG, JPG, WebP, or SVG).'));
-        return;
-      }
-
-      var reader = new FileReader();
-      reader.onerror = function () {
-        reject(new Error('Could not read the selected image file.'));
-      };
-      reader.onload = function (ev) {
-        var dataUrl = ev.target.result;
-        if (file.type === 'image/svg+xml' || file.size < 140 * 1024) {
-          resolve(dataUrl);
-          return;
-        }
-
-        var img = new Image();
-        img.onerror = function () { resolve(dataUrl); };
-        img.onload = function () {
-          var width = img.naturalWidth || img.width;
-          var height = img.naturalHeight || img.height;
-          if (width > maxDimension || height > maxDimension) {
-            if (width >= height) {
-              height = Math.round((height * maxDimension) / width);
-              width = maxDimension;
-            } else {
-              width = Math.round((width * maxDimension) / height);
-              height = maxDimension;
-            }
-          }
-
-          var canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          var ctx = canvas.getContext('2d');
-          if (!ctx) {
-            resolve(dataUrl);
-            return;
-          }
-          ctx.drawImage(img, 0, 0, width, height);
-          try {
-            var compressed = canvas.toDataURL('image/jpeg', quality);
-            resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
-          } catch (e) {
-            resolve(dataUrl);
-          }
-        };
-        img.src = dataUrl;
-      };
-      reader.readAsDataURL(file);
-    });
   }
 
   /* ---------- Auth Helpers ---------- */
@@ -806,21 +876,35 @@
     });
   }
 
-  function upsertCollectionItem(collectionKey, item) {
+  function upsertQuiz(item) {
     return loadState().then(function (state) {
-      var list = state[collectionKey];
+      var list = state.quizzes;
       var payload = {
-        id: item.id || generateId(collectionKey),
+        id: item.id || generateId('quizzes'),
         title: String(item.title || '').trim(),
         date: String(item.date || '').trim(),
         image: String(item.image || '').trim()
       };
       var existingIdx = list.findIndex(function (entry) { return entry.id === payload.id; });
-      if (existingIdx >= 0) {
-        list[existingIdx] = payload;
-      } else {
-        list.unshift(payload);
-      }
+      if (existingIdx >= 0) list[existingIdx] = payload;
+      else list.unshift(payload);
+      return saveState(state);
+    });
+  }
+
+  function upsertActivity(item) {
+    return loadState().then(function (state) {
+      var list = state.activities;
+      var payload = {
+        id: item.id || generateId('activities'),
+        title: String(item.title || '').trim(),
+        date: String(item.date || '').trim(),
+        pdfUrl: String(item.pdfUrl || '').trim(),
+        coverImage: String(item.coverImage || '').trim()
+      };
+      var existingIdx = list.findIndex(function (entry) { return entry.id === payload.id; });
+      if (existingIdx >= 0) list[existingIdx] = payload;
+      else list.unshift(payload);
       return saveState(state);
     });
   }
@@ -828,20 +912,31 @@
   function upsertProject(item) {
     return loadState().then(function (state) {
       var list = state.projects;
+      var screenshots = Array.isArray(item.screenshots)
+        ? item.screenshots.filter(function (s) { return typeof s === 'string' && s.trim(); }).map(function (s) { return s.trim(); })
+        : [];
+      var documents = Array.isArray(item.documents)
+        ? item.documents.map(function (doc) {
+            return {
+              id: doc.id || generateId('doc'),
+              title: String(doc.title || '').trim() || 'Supporting Document',
+              pdfUrl: String(doc.pdfUrl || '').trim(),
+              coverImage: String(doc.coverImage || '').trim()
+            };
+          }).filter(function (d) { return Boolean(d.pdfUrl || d.title); })
+        : [];
+
       var payload = {
         id: item.id || generateId('projects'),
         title: String(item.title || '').trim(),
+        screenshots: screenshots,
         description: String(item.description || '').trim(),
-        date: String(item.date || '').trim(),
-        image: String(item.image || '').trim(),
-        fileUrl: String(item.fileUrl || '').trim()
+        repoUrl: String(item.repoUrl || '').trim(),
+        documents: documents
       };
       var existingIdx = list.findIndex(function (entry) { return entry.id === payload.id; });
-      if (existingIdx >= 0) {
-        list[existingIdx] = payload;
-      } else {
-        list.unshift(payload);
-      }
+      if (existingIdx >= 0) list[existingIdx] = payload;
+      else list.unshift(payload);
       return saveState(state);
     });
   }
@@ -856,7 +951,7 @@
   }
 
   function reorderCollection(collectionKey, fromIndex, toIndex) {
-    if (['quizzes', 'activities', 'labs', 'projects'].indexOf(collectionKey) === -1) {
+    if (['quizzes', 'activities', 'projects'].indexOf(collectionKey) === -1) {
       return Promise.reject(new Error('Unsupported collection for sorting.'));
     }
     return loadState().then(function (state) {
@@ -924,17 +1019,16 @@
     saveState: saveState,
     subscribeUpdates: subscribeUpdates,
     readAndCompressImage: readAndCompressImage,
+    readPdfFile: readPdfFile,
     verifyPassword: verifyPassword,
     isAuthenticated: isAuthenticated,
     setAuthenticated: setAuthenticated,
     updateProfile: updateProfile,
     changePassword: changePassword,
-    upsertQuiz: function (item) { return upsertCollectionItem('quizzes', item); },
+    upsertQuiz: upsertQuiz,
     deleteQuiz: function (id) { return deleteCollectionItem('quizzes', id); },
-    upsertActivity: function (item) { return upsertCollectionItem('activities', item); },
+    upsertActivity: upsertActivity,
     deleteActivity: function (id) { return deleteCollectionItem('activities', id); },
-    upsertLab: function (item) { return upsertCollectionItem('labs', item); },
-    deleteLab: function (id) { return deleteCollectionItem('labs', id); },
     upsertProject: upsertProject,
     deleteProject: function (id) { return deleteCollectionItem('projects', id); },
     reorderCollection: reorderCollection,
