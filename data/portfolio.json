@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "publishedAt": "2026-12-22T20:16:20.567Z",
+  "publishedAt": "2026-12-22T20:28:08.831Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Tan, Jefferson Michael R.",
@@ -72,7 +72,12 @@
       "uploads/projects/edutrack-students-inform-shot-06-mxz2qw9q.png",
       "uploads/projects/edutrack-students-inform-shot-07-mxz2qw9q.png",
       "uploads/projects/edutrack-students-inform-shot-08-mxz2qw9q.png",
-      "uploads/projects/edutrack-students-inform-shot-09-mxz2qw9q.png"
+      "uploads/projects/edutrack-students-inform-shot-09-mxz2qw9q.png",
+      "uploads/projects/edutrack-students-inform-shot-10-mxz5olbz.jpg",
+      "uploads/projects/edutrack-students-inform-shot-11-mxz5olbz.jpg",
+      "uploads/projects/edutrack-students-inform-shot-12-mxz5olbz.jpg",
+      "uploads/projects/edutrack-students-inform-shot-13-mxz5olbz.jpg",
+      "uploads/projects/edutrack-students-inform-shot-14-mxz5olbz.jpg"
     ],
     "description": "EduTrack (EduTrack Atlas) is an integrated, role-based web academic management and student information system built with Next.js, PHP, MariaDB, and a local Python facial recognition service to centralize university operations across students, registrars, and administrators. Through one unified HTTPS platform with light and dark mode support, students can submit OTP-verified freshman applications, confirm term enrollments, track schedules, grades, and notifications, enroll their face, and monitor attendance analytics; registrars review admissions, manage course offerings, process profile edit requests, and submit grades; and administrators oversee academic terms, programs, courses, rooms, schedules, registrar accounts, credited grade audits, and classroom attendance kiosks—all backed by strong security controls and audit logging.",
     "repoUrl": "https://github.com/PolPol24/edutrack",
