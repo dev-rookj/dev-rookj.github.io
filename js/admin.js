@@ -17,6 +17,7 @@
   var editingActivityId = null;
   var editingLabId = null;
   var editingProjectId = null;
+  var dragContext = null;
 
   /* ---------- Utility Helpers ---------- */
   function showError(elementId, message) {
@@ -161,13 +162,33 @@
       return;
     }
 
-    container.innerHTML = list.map(function (item) {
+    container.innerHTML = list.map(function (item, index) {
       var isEditing = item.id === editingId;
+      var isFirst = index === 0;
+      var isLast = index === list.length - 1;
       return (
-        '<article class="admin-item-card' + (isEditing ? ' is-editing' : '') + '">' +
+        '<article class="admin-item-card' + (isEditing ? ' is-editing' : '') + '" ' +
+          'draggable="true" data-sort-kind="' + kind + '" data-sort-index="' + index + '" data-item-id="' + UI.escapeHtml(item.id) + '">' +
+          '<div class="admin-sort-bar">' +
+            '<span class="admin-drag-handle" title="Drag to reorder">' +
+              UI.ICONS.grip +
+              '<span class="admin-order-index tabular-nums">#' + (index + 1) + '</span>' +
+              '<span>DRAG</span>' +
+            '</span>' +
+            '<div class="admin-sort-controls">' +
+              '<button type="button" class="sort-step-btn" data-move-kind="' + kind + '" data-move-index="' + index + '" data-move-dir="-1" ' +
+                (isFirst ? 'disabled ' : '') + 'aria-label="Move ' + UI.escapeHtml(item.title) + ' earlier" title="Move earlier">' +
+                UI.ICONS.arrowLeft +
+              '</button>' +
+              '<button type="button" class="sort-step-btn" data-move-kind="' + kind + '" data-move-index="' + index + '" data-move-dir="1" ' +
+                (isLast ? 'disabled ' : '') + 'aria-label="Move ' + UI.escapeHtml(item.title) + ' later" title="Move later">' +
+                UI.ICONS.arrowRightSmall +
+              '</button>' +
+            '</div>' +
+          '</div>' +
           '<div class="admin-item-thumb">' +
             (item.image
-              ? '<img src="' + UI.escapeHtml(item.image) + '" alt="' + UI.escapeHtml(item.title) + '">'
+              ? '<img src="' + UI.escapeHtml(item.image) + '" alt="' + UI.escapeHtml(item.title) + '" draggable="false">'
               : '<div style="height:100%;display:grid;place-items:center;color:var(--text-muted);font-size:var(--text-xs);">No image</div>') +
           '</div>' +
           '<div class="admin-item-body">' +
@@ -423,12 +444,29 @@
       UI.showToast('Signed out.', 'success');
     });
 
-    // Admin navigation tabs
+    // Admin navigation tabs & CRUD / sort button actions
     document.addEventListener('click', function (event) {
       var tabEl = event.target.closest('[data-admin-tab]');
       if (tabEl) {
         event.preventDefault();
         switchAdminTab(tabEl.getAttribute('data-admin-tab'));
+        return;
+      }
+
+      var moveBtn = event.target.closest('[data-move-kind]');
+      if (moveBtn && !moveBtn.disabled) {
+        var mKind = moveBtn.getAttribute('data-move-kind');
+        var mIndex = Number(moveBtn.getAttribute('data-move-index'));
+        var mDir = Number(moveBtn.getAttribute('data-move-dir'));
+        var targetIndex = mIndex + mDir;
+        Store.reorderCollection(mKind, mIndex, targetIndex).then(function (nextState) {
+          state = nextState;
+          renderCollectionList(mKind);
+          UI.showToast('Order updated.', 'success');
+          var focusSelector = '[data-move-kind="' + mKind + '"][data-move-index="' + targetIndex + '"][data-move-dir="' + mDir + '"]';
+          var nextFocus = document.querySelector(focusSelector);
+          if (nextFocus && !nextFocus.disabled) nextFocus.focus();
+        });
         return;
       }
 
@@ -530,6 +568,75 @@
           });
         });
       }
+    });
+
+    // Drag-and-drop manual sorting across collection grids
+    function clearDragMarkers() {
+      document.querySelectorAll('.admin-item-card.is-dragging, .admin-item-card.is-drag-over').forEach(function (el) {
+        el.classList.remove('is-dragging', 'is-drag-over');
+      });
+    }
+
+    document.addEventListener('dragstart', function (event) {
+      var card = event.target.closest('.admin-item-card[data-sort-kind]');
+      if (!card) return;
+      if (event.target.closest('button, input, textarea, a')) {
+        event.preventDefault();
+        return;
+      }
+      dragContext = {
+        kind: card.getAttribute('data-sort-kind'),
+        fromIndex: Number(card.getAttribute('data-sort-index'))
+      };
+      card.classList.add('is-dragging');
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', String(dragContext.fromIndex));
+      }
+    });
+
+    document.addEventListener('dragover', function (event) {
+      if (!dragContext) return;
+      var card = event.target.closest('.admin-item-card[data-sort-kind]');
+      if (!card || card.getAttribute('data-sort-kind') !== dragContext.kind) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      document.querySelectorAll('.admin-item-card.is-drag-over').forEach(function (el) {
+        if (el !== card) el.classList.remove('is-drag-over');
+      });
+      if (Number(card.getAttribute('data-sort-index')) !== dragContext.fromIndex) {
+        card.classList.add('is-drag-over');
+      }
+    });
+
+    document.addEventListener('dragleave', function (event) {
+      var card = event.target.closest('.admin-item-card[data-sort-kind]');
+      if (card && !card.contains(event.relatedTarget)) {
+        card.classList.remove('is-drag-over');
+      }
+    });
+
+    document.addEventListener('drop', function (event) {
+      if (!dragContext) return;
+      var card = event.target.closest('.admin-item-card[data-sort-kind]');
+      if (!card || card.getAttribute('data-sort-kind') !== dragContext.kind) return;
+      event.preventDefault();
+      var toIndex = Number(card.getAttribute('data-sort-index'));
+      var kind = dragContext.kind;
+      var fromIndex = dragContext.fromIndex;
+      dragContext = null;
+      clearDragMarkers();
+      if (fromIndex === toIndex) return;
+      Store.reorderCollection(kind, fromIndex, toIndex).then(function (nextState) {
+        state = nextState;
+        renderCollectionList(kind);
+        UI.showToast('Order updated.', 'success');
+      });
+    });
+
+    document.addEventListener('dragend', function () {
+      dragContext = null;
+      clearDragMarkers();
     });
 
     // Profile image uploads & clear

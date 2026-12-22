@@ -370,6 +370,102 @@
   box-shadow: 6px 6px 0px #7a1220;
 }
 
+.admin-item-card.is-dragging {
+  opacity: 0.42;
+  border-style: dashed;
+  border-color: var(--accent-crimson-text);
+  box-shadow: none;
+  transform: none;
+}
+
+.admin-item-card.is-drag-over {
+  border-color: #ffffff;
+  background: var(--bg-surface-hover);
+  box-shadow: 6px 6px 0px var(--accent-crimson);
+  transform: translate(-3px, -3px);
+}
+
+.admin-sort-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.admin-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: grab;
+  user-select: none;
+}
+
+.admin-drag-handle:active {
+  cursor: grabbing;
+}
+
+.admin-drag-handle svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-crimson-text);
+}
+
+.admin-order-index {
+  color: var(--text-primary);
+}
+
+.admin-sort-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sort-step-btn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--bg-inset);
+  border: 2px solid var(--border-default);
+  color: var(--text-secondary);
+  box-shadow: 2px 2px 0px #1e1216;
+  transition:
+    transform var(--dur-fast) var(--ease-mech),
+    box-shadow var(--dur-fast) var(--ease-mech),
+    border-color var(--dur-fast) var(--ease-mech),
+    color var(--dur-fast) var(--ease-mech),
+    background-color var(--dur-fast) var(--ease-mech);
+}
+
+.sort-step-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sort-step-btn:hover:not(:disabled) {
+  background: var(--accent-crimson);
+  border-color: #ff6273;
+  color: #ffffff;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px #5e0d17;
+}
+
+.sort-step-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #1e1216;
+}
+
+.admin-sort-hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
 .admin-item-thumb {
   aspect-ratio: 16 / 10;
   border-radius: var(--radius-none);

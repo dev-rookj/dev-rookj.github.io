@@ -855,6 +855,26 @@
     });
   }
 
+  function reorderCollection(collectionKey, fromIndex, toIndex) {
+    if (['quizzes', 'activities', 'labs', 'projects'].indexOf(collectionKey) === -1) {
+      return Promise.reject(new Error('Unsupported collection for sorting.'));
+    }
+    return loadState().then(function (state) {
+      var list = state[collectionKey];
+      if (!Array.isArray(list)) return state;
+      if (
+        fromIndex < 0 || fromIndex >= list.length ||
+        toIndex < 0 || toIndex >= list.length ||
+        fromIndex === toIndex
+      ) {
+        return state;
+      }
+      var moved = list.splice(fromIndex, 1)[0];
+      list.splice(toIndex, 0, moved);
+      return saveState(state);
+    });
+  }
+
   function updateExam(slot, examData) {
     if (slot !== 'midterms' && slot !== 'finals') {
       return Promise.reject(new Error('Only Midterms and Finals are supported.'));
@@ -917,6 +937,7 @@
     deleteLab: function (id) { return deleteCollectionItem('labs', id); },
     upsertProject: upsertProject,
     deleteProject: function (id) { return deleteCollectionItem('projects', id); },
+    reorderCollection: reorderCollection,
     updateExam: updateExam,
     removeExam: removeExam,
     resetToDefaults: resetToDefaults,
