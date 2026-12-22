@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "publishedAt": "2026-12-22T19:05:57.470Z",
+  "publishedAt": "2026-12-22T19:17:57.968Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Tan, Jefferson Michael R.",
@@ -67,9 +67,52 @@
       "uploads/projects/edutrack-students-inform-shot-08-mxz2qw9q.png",
       "uploads/projects/edutrack-students-inform-shot-09-mxz2qw9q.png"
     ],
-    "description": "Students Information and Enrollment System with Attendance Monitoring",
+    "description": "EduTrack (EduTrack Atlas) is an integrated, role-based web academic management and student information system built with Next.js, PHP, MariaDB, and a local Python facial recognition service to centralize university operations across students, registrars, and administrators. Through one unified HTTPS platform with light and dark mode support, students can submit OTP-verified freshman applications, confirm term enrollments, track schedules, grades, and notifications, enroll their face, and monitor attendance analytics; registrars review admissions, manage course offerings, process profile edit requests, and submit grades; and administrators oversee academic terms, programs, courses, rooms, schedules, registrar accounts, credited grade audits, and classroom attendance kiosks—all backed by strong security controls and audit logging.",
     "repoUrl": "https://github.com/PolPol24/edutrack",
-    "documents": []
+    "documents": [
+      {
+        "id": "doc-mxz31ofq",
+        "title": "1. Code Review",
+        "pdfUrl": "uploads/projects/doc-01-1-code-review-01-mxz36c7k.pdf",
+        "coverImage": "uploads/projects/doc-01-1-code-review-cover-02-mxz36c7k.jpg"
+      },
+      {
+        "id": "doc-mxz322ni",
+        "title": "2. Draft SRS",
+        "pdfUrl": "uploads/projects/doc-02-2-draft-srs-03-mxz36c7k.pdf",
+        "coverImage": "uploads/projects/doc-02-2-draft-srs-cover-04-mxz36c7k.jpg"
+      },
+      {
+        "id": "doc-mxz32wmu",
+        "title": "Apply SRP and OCP to the Project Output",
+        "pdfUrl": "uploads/projects/doc-03-apply-srp-and-ocp-to-05-mxz36c7k.pdf",
+        "coverImage": "uploads/projects/doc-03-apply-srp-and-ocp-to--06-mxz36c7k.jpg"
+      },
+      {
+        "id": "doc-mxz33iwe",
+        "title": "4. Refactoring Your Final Project Code with SOLID Principles",
+        "pdfUrl": "uploads/projects/doc-04-4-refactoring-your-f-07-mxz36c7k.pdf",
+        "coverImage": "uploads/projects/doc-04-4-refactoring-your-f--08-mxz36c7k.jpg"
+      },
+      {
+        "id": "doc-mxz341z3",
+        "title": "5. Identify and Diagram the Adapter Pattern in Your Final Project",
+        "pdfUrl": "uploads/projects/doc-05-5-identify-and-diagr-09-mxz36c7k.pdf",
+        "coverImage": "uploads/projects/doc-05-5-identify-and-diagr--10-mxz36c7k.jpg"
+      },
+      {
+        "id": "doc-mxz34oh3",
+        "title": "6. Identify and Implement the Observer Pattern in Your Final Project",
+        "pdfUrl": "uploads/projects/doc-06-6-identify-and-imple-11-mxz36c7k.pdf",
+        "coverImage": "uploads/projects/doc-06-6-identify-and-imple--12-mxz36c7k.jpg"
+      },
+      {
+        "id": "doc-mxz354h3",
+        "title": "7. Design Pattern Implementation in Your Final Project",
+        "pdfUrl": "uploads/projects/doc-07-7-design-pattern-imp-13-mxz36c7k.pdf",
+        "coverImage": "uploads/projects/doc-07-7-design-pattern-imp--14-mxz36c7k.jpg"
+      }
+    ]
   },
   "exams": {
     "midterms": {
