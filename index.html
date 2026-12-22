@@ -58,11 +58,11 @@
             <span>Activities</span>
           </button>
 
-          <button type="button" class="nav-tab" data-nav-target="projects">
+          <button type="button" class="nav-tab" data-nav-target="project">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
             </svg>
-            <span>Projects</span>
+            <span>Project</span>
           </button>
 
           <button type="button" class="nav-tab" data-nav-target="exams">
@@ -134,11 +134,11 @@
           <span>Activities</span>
         </button>
 
-        <button type="button" class="nav-tab" data-nav-target="projects">
+        <button type="button" class="nav-tab" data-nav-target="project">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
           </svg>
-          <span>Projects</span>
+          <span>Project</span>
         </button>
 
         <button type="button" class="nav-tab" data-nav-target="exams">
@@ -198,10 +198,10 @@
             </span>
           </button>
 
-          <button type="button" class="directory-link" data-nav-target="projects">
+          <button type="button" class="directory-link" data-nav-target="project">
             <span class="directory-link-info">
-              <span class="directory-link-title">Projects</span>
-              <span class="directory-link-meta tabular-nums" id="dir-projects-count">0 built</span>
+              <span class="directory-link-title">Project</span>
+              <span class="directory-link-meta tabular-nums" id="dir-project-docs-count">0 supporting docs</span>
             </span>
             <span class="directory-link-arrow" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -258,20 +258,20 @@
         <div class="work-grid" id="activities-grid"></div>
       </section>
 
-      <!-- VIEW 4: PROJECTS (Title -> Screenshots -> Description & GitHub Repo -> Supporting PDF Docs) -->
-      <section class="view-section" id="view-projects" aria-labelledby="projects-heading">
+      <!-- VIEW 4: PROJECT (Single Highlighted Project — Dynamic Count for Supporting Docs Only) -->
+      <section class="view-section" id="view-project" aria-labelledby="project-heading">
         <div class="section-header">
           <div>
-            <h1 class="section-heading" id="projects-heading">Projects</h1>
-            <p class="section-subcopy">Coursework software builds presented with screenshot previews, repository links, and supporting PDF documentation.</p>
+            <h1 class="section-heading" id="project-heading">Project</h1>
+            <p class="section-subcopy">Highlighted coursework build with screenshot previews, repository link, and supporting PDF documentation.</p>
           </div>
-          <span class="section-count-pill tabular-nums" id="projects-count-pill">
+          <span class="section-count-pill tabular-nums" id="project-docs-count-pill">
             <span class="section-count-dot" aria-hidden="true"></span>
-            <span>0 projects</span>
+            <span>0 supporting docs</span>
           </span>
         </div>
 
-        <div class="projects-stack" id="projects-grid"></div>
+        <div class="projects-stack" id="project-showcase-container"></div>
       </section>
 
       <!-- VIEW 5: MAJOR EXAMINATIONS (Two Fixed Frames: Midterms & Finals) -->

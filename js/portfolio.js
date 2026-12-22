@@ -11,7 +11,7 @@
   var Store = window.PortfolioStore;
   var UI = window.PortfolioUI;
 
-  var VALID_VIEWS = ['dashboard', 'quizzes', 'activities', 'projects', 'exams'];
+  var VALID_VIEWS = ['dashboard', 'quizzes', 'activities', 'project', 'exams'];
   var currentState = null;
   var sidebar = null;
   var lightbox = null;
@@ -20,6 +20,7 @@
   /* ---------- View Navigation ---------- */
   function resolveViewFromHash() {
     var hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+    if (hash === 'projects') return 'project';
     return VALID_VIEWS.indexOf(hash) !== -1 ? hash : 'dashboard';
   }
 
@@ -133,15 +134,15 @@
 
     var quizCount = state.quizzes.length;
     var activityCount = (state.activities || []).length;
-    var projectCount = (state.projects || []).length;
+    var docCount = (state.project && Array.isArray(state.project.documents)) ? state.project.documents.length : 0;
     var examCount = (state.exams.midterms ? 1 : 0) + (state.exams.finals ? 1 : 0);
 
     document.getElementById('dir-quizzes-count').textContent =
       quizCount + (quizCount === 1 ? ' quiz recorded' : ' quizzes recorded');
     document.getElementById('dir-activities-count').textContent =
       activityCount + (activityCount === 1 ? ' activity logged' : ' activities logged');
-    document.getElementById('dir-projects-count').textContent =
-      projectCount + (projectCount === 1 ? ' project built' : ' projects built');
+    document.getElementById('dir-project-docs-count').textContent =
+      docCount + (docCount === 1 ? ' supporting doc' : ' supporting docs');
     document.getElementById('dir-exams-count').textContent =
       examCount + ' of 2 uploaded';
   }
@@ -274,145 +275,140 @@
     hydrateDynamicPdfCovers(grid);
   }
 
-  /* ---------- 4. Projects (Title -> Screenshots -> Description & GitHub Repo -> Supporting Docs) ---------- */
-  function renderProjects(state) {
-    var stack = document.getElementById('projects-grid');
-    var list = state.projects || [];
-    var count = list.length;
-    document.getElementById('projects-count-pill').innerHTML =
-      '<span class="section-count-dot" aria-hidden="true"></span><span>' +
-      count + (count === 1 ? ' project' : ' projects') + '</span>';
+  /* ---------- 4. Project (Single Highlighted Project — Dynamic Count for Supporting Docs Only) ---------- */
+  function renderProject(state) {
+    var container = document.getElementById('project-showcase-container');
+    var project = state.project || null;
+    var docs = (project && Array.isArray(project.documents)) ? project.documents : [];
+    var docCount = docs.length;
 
-    if (!count) {
-      stack.innerHTML =
+    document.getElementById('project-docs-count-pill').innerHTML =
+      '<span class="section-count-dot" aria-hidden="true"></span><span>' +
+      docCount + (docCount === 1 ? ' supporting doc' : ' supporting docs') + '</span>';
+
+    if (!project || (!project.title && !(project.screenshots || []).length && !project.description)) {
+      container.innerHTML =
         '<div class="empty-state">' +
           '<span class="placeholder-emblem">' + UI.ICONS.document + '</span>' +
-          '<h3>No projects published yet</h3>' +
-          '<p>Projects added in the Student Panel will appear here with screenshots, GitHub repository links, and supporting PDF documents.</p>' +
+          '<h3>No project published yet</h3>' +
+          '<p>Add your highlighted project in the Student Panel with screenshots, a GitHub repository link, and supporting PDF documents.</p>' +
         '</div>';
       return;
     }
 
-    stack.innerHTML = list.map(function (project) {
-      var projId = UI.escapeHtml(project.id);
-      var titleSafe = UI.escapeHtml(project.title || 'Untitled Project');
-      var descSafe = UI.escapeHtml(project.description || '');
-      var repoSafe = project.repoUrl ? UI.escapeHtml(project.repoUrl) : '';
-      var shots = Array.isArray(project.screenshots) ? project.screenshots : [];
-      var docs = Array.isArray(project.documents) ? project.documents : [];
+    var titleSafe = UI.escapeHtml(project.title || 'Untitled Project');
+    var descSafe = UI.escapeHtml(project.description || '');
+    var repoSafe = project.repoUrl ? UI.escapeHtml(project.repoUrl) : '';
+    var shots = Array.isArray(project.screenshots) ? project.screenshots : [];
 
-      /* 2. Screenshots Preview */
-      var galleryHtml;
-      if (shots.length) {
-        var firstShot = UI.escapeHtml(shots[0]);
-        var thumbsHtml = shots.length > 1
-          ? '<div class="project-thumbs-strip">' +
-              shots.map(function (shot, idx) {
-                var sSafe = UI.escapeHtml(shot);
-                return (
-                  '<button type="button" class="project-thumb-btn' + (idx === 0 ? ' is-active' : '') + '" ' +
-                    'data-select-shot="' + projId + '" data-shot-src="' + sSafe + '" data-shot-index="' + (idx + 1) + '" ' +
-                    'aria-label="View screenshot ' + (idx + 1) + ' of ' + titleSafe + '">' +
-                    '<img src="' + sSafe + '" alt="' + titleSafe + ' screenshot ' + (idx + 1) + '" loading="lazy">' +
-                  '</button>'
-                );
-              }).join('') +
-            '</div>'
-          : '';
-
-        galleryHtml =
-          '<div class="project-gallery-block">' +
-            '<button type="button" class="project-main-shot" id="main-shot-' + projId + '" ' +
-              'data-zoom-src="' + firstShot + '" ' +
-              'data-zoom-title="' + titleSafe + '" ' +
-              'data-zoom-sub="Screenshot 1 of ' + shots.length + '" ' +
-              'aria-label="Zoom screenshot preview of ' + titleSafe + '">' +
-              '<img src="' + firstShot + '" alt="' + titleSafe + ' preview screenshot" loading="lazy">' +
-              '<span class="zoom-hint-pill" aria-hidden="true">' + UI.ICONS.zoomIn + '<span>Click to zoom</span></span>' +
-            '</button>' +
-            thumbsHtml +
-          '</div>';
-      } else {
-        galleryHtml =
-          '<div class="project-gallery-block">' +
-            '<div class="project-main-shot" style="display:grid;place-items:center;color:var(--text-muted);font-size:var(--text-sm);">No screenshots uploaded</div>' +
-          '</div>';
-      }
-
-      /* 3. Description & GitHub Repository Link */
-      var repoLinkHtml = repoSafe
-        ? '<div class="project-repo-row">' +
-            '<a class="btn btn-primary" href="' + repoSafe + '" target="_blank" rel="noopener noreferrer">' +
-              UI.ICONS.github + '<span>GitHub Repository</span>' + UI.ICONS.externalLink +
-            '</a>' +
+    /* 2. Screenshots Preview */
+    var galleryHtml;
+    if (shots.length) {
+      var firstShot = UI.escapeHtml(shots[0]);
+      var thumbsHtml = shots.length > 1
+        ? '<div class="project-thumbs-strip">' +
+            shots.map(function (shot, idx) {
+              var sSafe = UI.escapeHtml(shot);
+              return (
+                '<button type="button" class="project-thumb-btn' + (idx === 0 ? ' is-active' : '') + '" ' +
+                  'data-select-shot="featured" data-shot-src="' + sSafe + '" data-shot-index="' + (idx + 1) + '" ' +
+                  'aria-label="View screenshot ' + (idx + 1) + ' of ' + titleSafe + '">' +
+                  '<img src="' + sSafe + '" alt="' + titleSafe + ' screenshot ' + (idx + 1) + '" loading="lazy">' +
+                '</button>'
+              );
+            }).join('') +
           '</div>'
         : '';
 
-      var infoHtml =
-        '<div class="project-info-block">' +
-          '<p class="project-description-copy">' + (descSafe || 'No project description provided yet.') + '</p>' +
-          repoLinkHtml +
+      galleryHtml =
+        '<div class="project-gallery-block">' +
+          '<button type="button" class="project-main-shot" id="main-shot-featured" ' +
+            'data-zoom-src="' + firstShot + '" ' +
+            'data-zoom-title="' + titleSafe + '" ' +
+            'data-zoom-sub="Screenshot Preview" ' +
+            'aria-label="Zoom screenshot preview of ' + titleSafe + '">' +
+            '<img src="' + firstShot + '" alt="' + titleSafe + ' preview screenshot" loading="lazy">' +
+            '<span class="zoom-hint-pill" aria-hidden="true">' + UI.ICONS.zoomIn + '<span>Click to zoom</span></span>' +
+          '</button>' +
+          thumbsHtml +
         '</div>';
+    } else {
+      galleryHtml =
+        '<div class="project-gallery-block">' +
+          '<div class="project-main-shot" style="display:grid;place-items:center;color:var(--text-muted);font-size:var(--text-sm);">No screenshots uploaded</div>' +
+        '</div>';
+    }
 
-      /* 4. Supporting Documents (Title + PDF File) */
-      var docsHtml = '';
-      if (docs.length) {
-        docsHtml =
-          '<div class="project-docs-block">' +
-            '<h3 class="project-docs-heading">Supporting Documents (' + docs.length + ')</h3>' +
-            '<div class="project-docs-grid">' +
-              docs.map(function (doc) {
-                var dTitle = UI.escapeHtml(doc.title || 'Supporting Document');
-                var dPdf = UI.escapeHtml(doc.pdfUrl || '');
-                var dCover = UI.escapeHtml(doc.coverImage || '');
-                var thumbMarkup;
-                if (dCover) {
-                  thumbMarkup =
-                    '<button type="button" class="project-doc-thumb" data-zoom-src="' + dCover + '" data-zoom-title="' + dTitle + '" data-zoom-sub="Supporting PDF (Page 1)" ' +
-                      (dPdf ? 'data-zoom-pdf="' + dPdf + '" ' : '') + 'aria-label="Preview ' + dTitle + '">' +
-                      '<img src="' + dCover + '" alt="' + dTitle + ' PDF preview">' +
-                    '</button>';
-                } else if (dPdf) {
-                  thumbMarkup =
-                    '<button type="button" class="project-doc-thumb" data-pdf-render-src="' + dPdf + '" data-zoom-title="' + dTitle + '" data-zoom-sub="Supporting PDF (Page 1)" data-zoom-pdf="' + dPdf + '" aria-label="Preview ' + dTitle + '">' +
-                      UI.ICONS.pdf +
-                    '</button>';
-                } else {
-                  thumbMarkup = '<span class="project-doc-thumb" aria-hidden="true">' + UI.ICONS.pdf + '</span>';
-                }
+    /* 3. Description & GitHub Repository Link */
+    var repoLinkHtml = repoSafe
+      ? '<div class="project-repo-row">' +
+          '<a class="btn btn-primary" href="' + repoSafe + '" target="_blank" rel="noopener noreferrer">' +
+            UI.ICONS.github + '<span>GitHub Repository</span>' + UI.ICONS.externalLink +
+          '</a>' +
+        '</div>'
+      : '';
 
-                return (
-                  '<div class="project-doc-card">' +
-                    '<div class="project-doc-meta">' +
-                      thumbMarkup +
-                      '<span class="project-doc-title">' + dTitle + '</span>' +
-                    '</div>' +
-                    (dPdf
-                      ? '<button type="button" class="work-file-link" data-open-pdf="' + dPdf + '">' + UI.ICONS.pdf + '<span>PDF</span></button>'
-                      : '') +
-                  '</div>'
-                );
-              }).join('') +
-            '</div>' +
-          '</div>';
-      }
+    var infoHtml =
+      '<div class="project-info-block">' +
+        '<p class="project-description-copy">' + (descSafe || 'No project description provided yet.') + '</p>' +
+        repoLinkHtml +
+      '</div>';
 
-      return (
-        '<article class="project-showcase">' +
-          '<div class="project-showcase-head">' +
-            '<h2 class="project-showcase-title">' + titleSafe + '</h2>' +
-            '<span class="section-count-pill tabular-nums">' +
-              shots.length + (shots.length === 1 ? ' screenshot' : ' screenshots') +
-            '</span>' +
-          '</div>' +
-          galleryHtml +
-          infoHtml +
-          docsHtml +
-        '</article>'
-      );
-    }).join('');
+    /* 4. Supporting Documents (Dynamic Count) */
+    var docsContent = docCount
+      ? '<div class="project-docs-grid">' +
+          docs.map(function (doc) {
+            var dTitle = UI.escapeHtml(doc.title || 'Supporting Document');
+            var dPdf = UI.escapeHtml(doc.pdfUrl || '');
+            var dCover = UI.escapeHtml(doc.coverImage || '');
+            var thumbMarkup;
+            if (dCover) {
+              thumbMarkup =
+                '<button type="button" class="project-doc-thumb" data-zoom-src="' + dCover + '" data-zoom-title="' + dTitle + '" data-zoom-sub="Supporting PDF (Page 1)" ' +
+                  (dPdf ? 'data-zoom-pdf="' + dPdf + '" ' : '') + 'aria-label="Preview ' + dTitle + '">' +
+                  '<img src="' + dCover + '" alt="' + dTitle + ' PDF preview">' +
+                '</button>';
+            } else if (dPdf) {
+              thumbMarkup =
+                '<button type="button" class="project-doc-thumb" data-pdf-render-src="' + dPdf + '" data-zoom-title="' + dTitle + '" data-zoom-sub="Supporting PDF (Page 1)" data-zoom-pdf="' + dPdf + '" aria-label="Preview ' + dTitle + '">' +
+                  UI.ICONS.pdf +
+                '</button>';
+            } else {
+              thumbMarkup = '<span class="project-doc-thumb" aria-hidden="true">' + UI.ICONS.pdf + '</span>';
+            }
 
-    hydrateDynamicPdfCovers(stack);
+            return (
+              '<div class="project-doc-card">' +
+                '<div class="project-doc-meta">' +
+                  thumbMarkup +
+                  '<span class="project-doc-title">' + dTitle + '</span>' +
+                '</div>' +
+                (dPdf
+                  ? '<button type="button" class="work-file-link" data-open-pdf="' + dPdf + '">' + UI.ICONS.pdf + '<span>PDF</span></button>'
+                  : '') +
+              '</div>'
+            );
+          }).join('') +
+        '</div>'
+      : '<p style="color:var(--text-muted);font-size:var(--text-xs);">No supporting PDF documents attached yet.</p>';
+
+    var docsHtml =
+      '<div class="project-docs-block">' +
+        '<h3 class="project-docs-heading">Supporting Documents (' + docCount + ')</h3>' +
+        docsContent +
+      '</div>';
+
+    container.innerHTML =
+      '<article class="project-showcase">' +
+        '<div class="project-showcase-head">' +
+          '<h2 class="project-showcase-title">' + titleSafe + '</h2>' +
+        '</div>' +
+        galleryHtml +
+        infoHtml +
+        docsHtml +
+      '</article>';
+
+    hydrateDynamicPdfCovers(container);
   }
 
   /* ---------- 5. Major Examinations (Fixed Midterms & Finals) ---------- */
@@ -491,7 +487,7 @@
     renderDashboard(state);
     renderQuizzes(state);
     renderActivities(state);
-    renderProjects(state);
+    renderProject(state);
     renderExams(state);
   }
 

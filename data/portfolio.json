@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "publishedAt": "2026-12-22T16:12:08.327Z",
+  "version": 3,
+  "publishedAt": "2026-12-22T16:17:00.000Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Tan, Jefferson Michael R.",
@@ -54,7 +54,13 @@
       "coverImage": "assets/activity-ui-critique.svg"
     }
   ],
-  "projects": [],
+  "project": {
+    "title": "",
+    "screenshots": [],
+    "description": "",
+    "repoUrl": "",
+    "documents": []
+  },
   "exams": {
     "midterms": {
       "image": "assets/exam-midterms.svg",

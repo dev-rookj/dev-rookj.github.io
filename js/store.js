@@ -127,8 +127,8 @@
   /* ---------- Default Sample Data ---------- */
   function createDefaultState() {
     return {
-      version: 2,
-      publishedAt: '2026-12-22T16:00:00.000Z',
+      version: 3,
+      publishedAt: '2026-12-22T16:15:00.000Z',
       _isLocalDraft: false,
       passwordHash: sha256(DEFAULT_PASSWORD),
       profile: {
@@ -166,24 +166,13 @@
           coverImage: 'assets/activity-git-workflow.svg'
         }
       ],
-      projects: [
-        {
-          id: 'proj-01',
-          title: 'Coursework Portfolio Web App',
-          screenshots: ['assets/project-portfolio-site.svg'],
-          description: 'Responsive HTML, CSS, and JavaScript student portfolio featuring a 3D-flat terminal UI, click-to-zoom previews, and a password-protected Student Panel with direct GitHub Pages publishing.',
-          repoUrl: 'https://github.com/dev-rookj/dev-rookj.github.io',
-          documents: []
-        },
-        {
-          id: 'proj-02',
-          title: 'Study Schedule & Task Board',
-          screenshots: ['assets/project-task-tracker.svg'],
-          description: 'Offline-first student Kanban tracker built to organize coursework activities, quiz reviews, and exam milestones.',
-          repoUrl: '',
-          documents: []
-        }
-      ],
+      project: {
+        title: 'Coursework Portfolio Web App',
+        screenshots: ['assets/project-portfolio-site.svg'],
+        description: 'Responsive HTML, CSS, and JavaScript student portfolio featuring a 3D-flat terminal UI, click-to-zoom previews, and a password-protected Student Panel with direct GitHub Pages publishing.',
+        repoUrl: 'https://github.com/dev-rookj/dev-rookj.github.io',
+        documents: []
+      },
       exams: {
         midterms: {
           date: '2026-10-30',
@@ -260,37 +249,46 @@
         .filter(function (doc) { return Boolean(doc.title || doc.pdfUrl); });
     }
 
-    function normalizeProjects(list) {
-      if (!Array.isArray(list)) return [];
-      return list
-        .filter(function (item) { return item && typeof item === 'object'; })
-        .map(function (item, idx) {
-          var screenshots = [];
-          if (Array.isArray(item.screenshots)) {
-            screenshots = item.screenshots
-              .filter(function (s) { return typeof s === 'string' && s.trim(); })
-              .map(function (s) { return s.trim(); });
-          } else if (typeof item.image === 'string' && item.image.trim()) {
-            screenshots = [item.image.trim()];
-          }
+    function normalizeProject(rawProj) {
+      if (!rawProj || typeof rawProj !== 'object') {
+        return {
+          title: '',
+          screenshots: [],
+          description: '',
+          repoUrl: '',
+          documents: []
+        };
+      }
+      var screenshots = [];
+      if (Array.isArray(rawProj.screenshots)) {
+        screenshots = rawProj.screenshots
+          .filter(function (s) { return typeof s === 'string' && s.trim(); })
+          .map(function (s) { return s.trim(); });
+      } else if (typeof rawProj.image === 'string' && rawProj.image.trim()) {
+        screenshots = [rawProj.image.trim()];
+      }
 
-          var repoUrl = typeof item.repoUrl === 'string'
-            ? item.repoUrl.trim()
-            : (typeof item.fileUrl === 'string' && /github\.com/i.test(item.fileUrl) ? item.fileUrl.trim() : '');
+      var repoUrl = typeof rawProj.repoUrl === 'string'
+        ? rawProj.repoUrl.trim()
+        : (typeof rawProj.fileUrl === 'string' && /github\.com/i.test(rawProj.fileUrl) ? rawProj.fileUrl.trim() : '');
 
-          return {
-            id: typeof item.id === 'string' && item.id ? item.id : ('proj-' + Date.now() + '-' + idx),
-            title: typeof item.title === 'string' ? item.title : 'Untitled Project',
-            screenshots: screenshots,
-            description: typeof item.description === 'string' ? item.description : '',
-            repoUrl: repoUrl,
-            documents: normalizeDocuments(item.documents)
-          };
-        });
+      return {
+        title: typeof rawProj.title === 'string' ? rawProj.title.trim() : '',
+        screenshots: screenshots,
+        description: typeof rawProj.description === 'string' ? rawProj.description : '',
+        repoUrl: repoUrl,
+        documents: normalizeDocuments(rawProj.documents)
+      };
     }
 
+    var resolvedProject = raw.project && typeof raw.project === 'object'
+      ? normalizeProject(raw.project)
+      : (Array.isArray(raw.projects) && raw.projects.length
+        ? normalizeProject(raw.projects[0])
+        : defaults.project);
+
     return {
-      version: 2,
+      version: 3,
       publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : defaults.publishedAt,
       _isLocalDraft: Boolean(raw._isLocalDraft),
       passwordHash: typeof raw.passwordHash === 'string' && raw.passwordHash.length === 64
@@ -303,7 +301,7 @@
       },
       quizzes: Array.isArray(raw.quizzes) ? normalizeQuizzes(raw.quizzes) : defaults.quizzes,
       activities: Array.isArray(raw.activities) ? normalizeActivities(raw.activities) : defaults.activities,
-      projects: Array.isArray(raw.projects) ? normalizeProjects(raw.projects) : defaults.projects,
+      project: resolvedProject,
       exams: {
         midterms: 'midterms' in exams ? normalizeExam(exams.midterms) : defaults.exams.midterms,
         finals: 'finals' in exams ? normalizeExam(exams.finals) : defaults.exams.finals
@@ -753,24 +751,25 @@
       queueAssetIfDataUrl(item, 'coverImage', ALLOCATED_UPLOAD_PATHS.activities, slug + '-cover');
     });
 
-    manifest.projects.forEach(function (project) {
-      var pSlug = project.id || project.title;
-      (project.screenshots || []).forEach(function (shot, idx) {
+    if (manifest.project) {
+      var proj = manifest.project;
+      var pSlug = proj.title || 'project';
+      (proj.screenshots || []).forEach(function (shot, idx) {
         var parsed = parseDataUrlAsset(shot);
         if (!parsed) return;
         var targetPath = ALLOCATED_UPLOAD_PATHS.projects + sanitizeSlug(pSlug + '-shot-' + (idx + 1), 'shot') + '-' + stamp + '.' + parsed.ext;
         uploadTasks.push({
           path: targetPath,
           base64: parsed.base64,
-          applyPath: function () { project.screenshots[idx] = targetPath; }
+          applyPath: function () { proj.screenshots[idx] = targetPath; }
         });
       });
-      (project.documents || []).forEach(function (doc, idx) {
-        var dSlug = pSlug + '-doc-' + (idx + 1) + '-' + (doc.title || 'file');
+      (proj.documents || []).forEach(function (doc, idx) {
+        var dSlug = 'doc-' + (idx + 1) + '-' + (doc.title || 'file');
         queueAssetIfDataUrl(doc, 'pdfUrl', ALLOCATED_UPLOAD_PATHS.projects, dSlug);
         queueAssetIfDataUrl(doc, 'coverImage', ALLOCATED_UPLOAD_PATHS.projects, dSlug + '-cover');
       });
-    });
+    }
 
     if (manifest.exams.midterms && manifest.exams.midterms.image) {
       queueAssetIfDataUrl(manifest.exams.midterms, 'image', ALLOCATED_UPLOAD_PATHS.exams, 'midterms');
@@ -909,9 +908,8 @@
     });
   }
 
-  function upsertProject(item) {
+  function updateProject(item) {
     return loadState().then(function (state) {
-      var list = state.projects;
       var screenshots = Array.isArray(item.screenshots)
         ? item.screenshots.filter(function (s) { return typeof s === 'string' && s.trim(); }).map(function (s) { return s.trim(); })
         : [];
@@ -926,17 +924,13 @@
           }).filter(function (d) { return Boolean(d.pdfUrl || d.title); })
         : [];
 
-      var payload = {
-        id: item.id || generateId('projects'),
+      state.project = {
         title: String(item.title || '').trim(),
         screenshots: screenshots,
         description: String(item.description || '').trim(),
         repoUrl: String(item.repoUrl || '').trim(),
         documents: documents
       };
-      var existingIdx = list.findIndex(function (entry) { return entry.id === payload.id; });
-      if (existingIdx >= 0) list[existingIdx] = payload;
-      else list.unshift(payload);
       return saveState(state);
     });
   }
@@ -951,7 +945,7 @@
   }
 
   function reorderCollection(collectionKey, fromIndex, toIndex) {
-    if (['quizzes', 'activities', 'projects'].indexOf(collectionKey) === -1) {
+    if (['quizzes', 'activities'].indexOf(collectionKey) === -1) {
       return Promise.reject(new Error('Unsupported collection for sorting.'));
     }
     return loadState().then(function (state) {
@@ -1029,8 +1023,7 @@
     deleteQuiz: function (id) { return deleteCollectionItem('quizzes', id); },
     upsertActivity: upsertActivity,
     deleteActivity: function (id) { return deleteCollectionItem('activities', id); },
-    upsertProject: upsertProject,
-    deleteProject: function (id) { return deleteCollectionItem('projects', id); },
+    updateProject: updateProject,
     reorderCollection: reorderCollection,
     updateExam: updateExam,
     removeExam: removeExam,

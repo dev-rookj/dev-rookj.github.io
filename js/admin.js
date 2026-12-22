@@ -11,12 +11,11 @@
   var Store = window.PortfolioStore;
   var UI = window.PortfolioUI;
 
-  var ADMIN_TABS = ['profile', 'quizzes', 'activities', 'projects', 'exams', 'security'];
+  var ADMIN_TABS = ['profile', 'quizzes', 'activities', 'project', 'exams', 'security'];
   var state = null;
   var adminSidebar = null;
   var editingQuizId = null;
   var editingActivityId = null;
-  var editingProjectId = null;
   var dragContext = null;
 
   /* Working state for Project composer */
@@ -131,23 +130,13 @@
   }
 
   function renderCollectionList(kind) {
-    var list = kind === 'quizzes'
-      ? state.quizzes
-      : (kind === 'activities' ? (state.activities || []) : (state.projects || []));
-    var containerId = kind === 'quizzes'
-      ? 'admin-quizzes-list'
-      : (kind === 'activities' ? 'admin-activities-list' : 'admin-projects-list');
-    var countId = kind === 'quizzes'
-      ? 'admin-quizzes-count'
-      : (kind === 'activities' ? 'admin-activities-count' : 'admin-projects-count');
-    var editingId = kind === 'quizzes'
-      ? editingQuizId
-      : (kind === 'activities' ? editingActivityId : editingProjectId);
+    var list = kind === 'quizzes' ? state.quizzes : (state.activities || []);
+    var containerId = kind === 'quizzes' ? 'admin-quizzes-list' : 'admin-activities-list';
+    var countId = kind === 'quizzes' ? 'admin-quizzes-count' : 'admin-activities-count';
+    var editingId = kind === 'quizzes' ? editingQuizId : editingActivityId;
     var noun = kind === 'quizzes'
       ? (list.length === 1 ? 'quiz' : 'quizzes')
-      : (kind === 'projects'
-        ? (list.length === 1 ? 'project' : 'projects')
-        : (list.length === 1 ? 'activity' : 'activities'));
+      : (list.length === 1 ? 'activity' : 'activities');
 
     var container = document.getElementById(containerId);
     var countPill = document.getElementById(countId);
@@ -176,15 +165,9 @@
       if (kind === 'quizzes') {
         thumbSrc = item.image || '';
         metaLine = 'Taken: ' + UI.formatDate(item.date);
-      } else if (kind === 'activities') {
+      } else {
         thumbSrc = item.coverImage || '';
         metaLine = 'Completed: ' + UI.formatDate(item.date) + (item.pdfUrl ? ' • PDF' : '');
-      } else {
-        var shots = Array.isArray(item.screenshots) ? item.screenshots : [];
-        var docs = Array.isArray(item.documents) ? item.documents : [];
-        thumbSrc = shots[0] || '';
-        metaLine = shots.length + ' shot' + (shots.length === 1 ? '' : 's') +
-          ' • ' + docs.length + ' PDF doc' + (docs.length === 1 ? '' : 's');
       }
 
       return (
@@ -267,6 +250,14 @@
   }
 
   function renderProjectComposerLists() {
+    var countPill = document.getElementById('admin-project-docs-count');
+    if (countPill) {
+      var dCount = draftDocuments.length;
+      countPill.innerHTML =
+        '<span class="section-count-dot" aria-hidden="true"></span><span>' +
+        dCount + (dCount === 1 ? ' supporting doc' : ' supporting docs') + '</span>';
+    }
+
     var shotsBox = document.getElementById('project-shots-list');
     if (shotsBox) {
       if (!draftScreenshots.length) {
@@ -291,16 +282,22 @@
         docsBox.innerHTML = '';
       } else {
         docsBox.innerHTML = draftDocuments.map(function (doc, idx) {
+          var isFirst = idx === 0;
+          var isLast = idx === draftDocuments.length - 1;
           var fileDesc = /^data:application\/pdf/i.test(doc.pdfUrl || '')
             ? 'Uploaded .PDF (ready to publish)'
             : (doc.pdfUrl || 'No PDF attached');
           return (
             '<div class="doc-row-item">' +
               '<div class="doc-row-info">' +
-                '<span class="doc-row-title">' + UI.escapeHtml(doc.title) + '</span>' +
+                '<span class="doc-row-title">#' + (idx + 1) + ' ' + UI.escapeHtml(doc.title) + '</span>' +
                 '<span class="doc-row-file">' + UI.escapeHtml(fileDesc) + '</span>' +
               '</div>' +
-              '<button type="button" class="btn btn-danger" style="min-height:34px;padding:0.35rem 0.7rem;" data-remove-doc="' + idx + '">Remove</button>' +
+              '<div class="admin-sort-controls">' +
+                '<button type="button" class="sort-step-btn" data-move-doc="' + idx + '" data-move-dir="-1" ' + (isFirst ? 'disabled ' : '') + 'aria-label="Move document up" title="Move earlier">' + UI.ICONS.arrowLeft + '</button>' +
+                '<button type="button" class="sort-step-btn" data-move-doc="' + idx + '" data-move-dir="1" ' + (isLast ? 'disabled ' : '') + 'aria-label="Move document down" title="Move later">' + UI.ICONS.arrowRightSmall + '</button>' +
+                '<button type="button" class="btn btn-danger" style="min-height:30px;padding:0.25rem 0.65rem;" data-remove-doc="' + idx + '">Remove</button>' +
+              '</div>' +
             '</div>'
           );
         }).join('');
@@ -308,13 +305,25 @@
     }
   }
 
+  function renderProjectForm() {
+    var proj = state.project || { title: '', screenshots: [], description: '', repoUrl: '', documents: [] };
+    draftScreenshots = (proj.screenshots || []).slice();
+    draftDocuments = (proj.documents || []).map(function (d) { return Object.assign({}, d); });
+    resetStagedDoc();
+    document.getElementById('project-title').value = proj.title || '';
+    document.getElementById('project-description').value = proj.description || '';
+    document.getElementById('project-repo-url').value = proj.repoUrl || '';
+    document.getElementById('project-shot-url-input').value = '';
+    showError('project-error', '');
+    renderProjectComposerLists();
+  }
+
   function renderAllAdmin() {
     renderProfileForm();
     renderCollectionList('quizzes');
     renderCollectionList('activities');
-    renderCollectionList('projects');
+    renderProjectForm();
     renderExamForms();
-    renderProjectComposerLists();
     renderSyncStatus();
     renderGitHubForm();
   }
@@ -385,50 +394,15 @@
     document.getElementById('activity-title').focus();
   }
 
-  /* ---------- Restructured Project Form Helpers ---------- */
+  /* ---------- Single Highlighted Project Form Helpers ---------- */
   function resetStagedDoc() {
     stagedDocPdf = { pdfUrl: '', coverImage: '', fileName: '' };
-    document.getElementById('doc-title-input').value = '';
-    document.getElementById('doc-pdf-url-input').value = '';
-    document.getElementById('doc-pdf-file-label').textContent = 'Choose .PDF File';
-  }
-
-  function resetProjectForm() {
-    editingProjectId = null;
-    draftScreenshots = [];
-    draftDocuments = [];
-    resetStagedDoc();
-    document.getElementById('project-id').value = '';
-    document.getElementById('project-title').value = '';
-    document.getElementById('project-description').value = '';
-    document.getElementById('project-repo-url').value = '';
-    document.getElementById('project-shot-url-input').value = '';
-    document.getElementById('project-form-title').textContent = 'Add New Project';
-    document.getElementById('project-submit-btn').textContent = 'Create Project';
-    document.getElementById('project-cancel-edit').hidden = true;
-    showError('project-error', '');
-    renderProjectComposerLists();
-    renderCollectionList('projects');
-  }
-
-  function startProjectEdit(id) {
-    var found = (state.projects || []).find(function (item) { return item.id === id; });
-    if (!found) return;
-    editingProjectId = found.id;
-    draftScreenshots = (found.screenshots || []).slice();
-    draftDocuments = (found.documents || []).map(function (d) { return Object.assign({}, d); });
-    resetStagedDoc();
-    document.getElementById('project-id').value = found.id;
-    document.getElementById('project-title').value = found.title;
-    document.getElementById('project-description').value = found.description || '';
-    document.getElementById('project-repo-url').value = found.repoUrl || '';
-    document.getElementById('project-form-title').textContent = 'Edit Project';
-    document.getElementById('project-submit-btn').textContent = 'Save Project Changes';
-    document.getElementById('project-cancel-edit').hidden = false;
-    showError('project-error', '');
-    renderProjectComposerLists();
-    renderCollectionList('projects');
-    document.getElementById('project-title').focus();
+    var tEl = document.getElementById('doc-title-input');
+    var uEl = document.getElementById('doc-pdf-url-input');
+    var lEl = document.getElementById('doc-pdf-file-label');
+    if (tEl) tEl.value = '';
+    if (uEl) uEl.value = '';
+    if (lEl) lEl.textContent = 'Choose .PDF File';
   }
 
   /* ---------- Auth Gate Transition ---------- */
@@ -510,6 +484,19 @@
         return;
       }
 
+      var moveDoc = event.target.closest('[data-move-doc]');
+      if (moveDoc && !moveDoc.disabled) {
+        var docIdx = Number(moveDoc.getAttribute('data-move-doc'));
+        var docDir = Number(moveDoc.getAttribute('data-move-dir'));
+        var nextDocIdx = docIdx + docDir;
+        if (nextDocIdx >= 0 && nextDocIdx < draftDocuments.length) {
+          var movedDoc = draftDocuments.splice(docIdx, 1)[0];
+          draftDocuments.splice(nextDocIdx, 0, movedDoc);
+          renderProjectComposerLists();
+        }
+        return;
+      }
+
       var rmDoc = event.target.closest('[data-remove-doc]');
       if (rmDoc) {
         var dIdx = Number(rmDoc.getAttribute('data-remove-doc'));
@@ -557,28 +544,6 @@
             if (editingActivityId === aId) resetActivityForm();
             else renderCollectionList('activities');
             UI.showToast('Activity deleted.', 'success');
-          });
-        });
-        return;
-      }
-
-      var editProject = event.target.closest('[data-edit-projects]');
-      if (editProject) { startProjectEdit(editProject.getAttribute('data-edit-projects')); return; }
-
-      var delProject = event.target.closest('[data-delete-projects]');
-      if (delProject) {
-        var pId = delProject.getAttribute('data-delete-projects');
-        UI.confirmAction({
-          title: 'Delete project?',
-          message: 'This project entry will be permanently removed from your portfolio.',
-          confirmLabel: 'Delete Project'
-        }).then(function (ok) {
-          if (!ok) return;
-          Store.deleteProject(pId).then(function (nextState) {
-            state = nextState;
-            if (editingProjectId === pId) resetProjectForm();
-            else renderCollectionList('projects');
-            UI.showToast('Project deleted.', 'success');
           });
         });
       }
@@ -865,10 +830,8 @@
       UI.showToast('Supporting document attached.', 'success');
     });
 
-    document.getElementById('project-cancel-edit').addEventListener('click', resetProjectForm);
     document.getElementById('project-form').addEventListener('submit', function (event) {
       event.preventDefault();
-      var id = document.getElementById('project-id').value.trim();
       var title = document.getElementById('project-title').value.trim();
       var description = document.getElementById('project-description').value.trim();
       var repoUrl = document.getElementById('project-repo-url').value.trim();
@@ -882,8 +845,7 @@
         return;
       }
       showError('project-error', '');
-      Store.upsertProject({
-        id: id || undefined,
+      Store.updateProject({
         title: title,
         screenshots: draftScreenshots.slice(),
         description: description,
@@ -892,9 +854,9 @@
       })
         .then(function (nextState) {
           state = nextState;
-          var wasEdit = Boolean(id);
-          resetProjectForm();
-          UI.showToast(wasEdit ? 'Project updated.' : 'Project added to portfolio.', 'success');
+          renderProjectForm();
+          renderSyncStatus();
+          UI.showToast('Project saved.', 'success');
         })
         .catch(function (err) {
           showError('project-error', err.message || 'Could not save project.');
@@ -1053,7 +1015,6 @@
               state = nextState;
               resetQuizForm();
               resetActivityForm();
-              resetProjectForm();
               renderAllAdmin();
               UI.showToast('Synced with data/portfolio.json.', 'success');
             })
