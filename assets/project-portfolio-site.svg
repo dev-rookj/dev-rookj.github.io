@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Project 1 Personal Academic Portfolio cover">
+  <defs>
+    <linearGradient id="p1Bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e1015"/>
+      <stop offset="100%" stop-color="#090608"/>
+    </linearGradient>
+    <radialGradient id="p1Glow" cx="78%" cy="22%" r="58%">
+      <stop offset="0%" stop-color="#c91d30" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#090608" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#p1Bg)"/>
+  <rect width="1200" height="750" fill="url(#p1Glow)"/>
+
+  <rect x="82" y="70" width="1036" height="610" rx="36" fill="#140d10" stroke="#ffe0e5" stroke-opacity="0.16" stroke-width="2"/>
+  <rect x="128" y="118" width="188" height="42" rx="21" fill="#c91d30"/>
+  <text x="222" y="145" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="18" font-weight="700">PROJECT BUILD</text>
+  <text x="1070" y="146" text-anchor="end" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="20" font-weight="600">HTML • CSS • JS</text>
+
+  <text x="128" y="238" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="48" font-weight="800">Coursework Portfolio Web App</text>
+  <text x="128" y="290" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="24">Responsive multi-view showcase with hidden Student Panel &amp; local persistence</text>
+
+  <!-- Browser Frame Preview -->
+  <g transform="translate(128, 344)">
+    <rect width="944" height="278" rx="26" fill="#0d090b" stroke="#ffe0e5" stroke-opacity="0.14"/>
+    <rect x="24" y="24" width="896" height="44" rx="22" fill="#1c1317" stroke="#ffe0e5" stroke-opacity="0.12"/>
+    <circle cx="54" cy="46" r="10" fill="#c91d30"/>
+    <rect x="520" y="34" width="82" height="24" rx="12" fill="#c91d30"/>
+    <rect x="614" y="34" width="76" height="24" rx="12" fill="#2d1f25"/>
+    <rect x="702" y="34" width="96" height="24" rx="12" fill="#2d1f25"/>
+    <rect x="810" y="34" width="86" height="24" rx="12" fill="#2d1f25"/>
+
+    <rect x="24" y="88" width="248" height="164" rx="22" fill="#211419" stroke="#df253a" stroke-opacity="0.45"/>
+    <circle cx="148" cy="156" r="38" fill="#2f1c23"/>
+    <rect x="296" y="88" width="624" height="164" rx="22" fill="#1a1216" stroke="#ffe0e5" stroke-opacity="0.1"/>
+    <rect x="328" y="122" width="280" height="24" rx="12" fill="#f7f1f2" opacity="0.9"/>
+    <rect x="328" y="164" width="510" height="14" rx="7" fill="#cbb9bd" opacity="0.35"/>
+    <rect x="328" y="192" width="430" height="14" rx="7" fill="#cbb9bd" opacity="0.25"/>
+  </g>
+</svg>

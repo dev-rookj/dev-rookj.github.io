@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Student profile portrait illustration">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d1115"/>
+      <stop offset="55%" stop-color="#110b0e"/>
+      <stop offset="100%" stop-color="#090607"/>
+    </linearGradient>
+    <radialGradient id="crimsonWash" cx="72%" cy="22%" r="58%">
+      <stop offset="0%" stop-color="#c91d30" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#8c1220" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#090607" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="jacketGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a1d22"/>
+      <stop offset="100%" stop-color="#140d10"/>
+    </linearGradient>
+    <linearGradient id="collarAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#df253a"/>
+      <stop offset="100%" stop-color="#9e1424"/>
+    </linearGradient>
+    <pattern id="fineGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#bgGrad)"/>
+  <rect width="800" height="1000" fill="url(#fineGrid)"/>
+  <rect width="800" height="1000" fill="url(#crimsonWash)"/>
+
+  <!-- Subtle architectural framing arcs -->
+  <circle cx="400" cy="430" r="270" fill="none" stroke="#ff5c6c" stroke-opacity="0.16" stroke-width="1.5"/>
+  <circle cx="400" cy="430" r="215" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="6 10"/>
+
+  <!-- Stylized Minimalist Editorial Portrait -->
+  <g transform="translate(400, 520)">
+    <!-- Shoulders / Jacket -->
+    <path d="M -250 480 C -245 310 -160 220 -72 195 L 72 195 C 160 220 245 310 250 480 Z" fill="url(#jacketGrad)" stroke="#ffdfe3" stroke-opacity="0.14" stroke-width="2"/>
+    <!-- Inner shirt & crimson lapel accent -->
+    <path d="M -52 195 L 0 288 L 52 195 Z" fill="#0d090b"/>
+    <path d="M -78 195 L -22 296 L -50 320 L -115 215 Z" fill="url(#collarAccent)" opacity="0.9"/>
+    <path d="M 78 195 L 22 296 L 50 320 L 115 215 Z" fill="url(#collarAccent)" opacity="0.72"/>
+
+    <!-- Neck -->
+    <rect x="-36" y="106" width="72" height="105" rx="34" fill="#d9b4a8"/>
+    <path d="M -36 140 Q 0 174 36 140 L 36 116 L -36 116 Z" fill="#b48a7e" opacity="0.45"/>
+
+    <!-- Head -->
+    <rect x="-94" y="-118" width="188" height="248" rx="92" fill="#e6c3b7"/>
+    <!-- Hair silhouette -->
+    <path d="M -98 -24 C -106 -112 -52 -156 6 -154 C 66 -152 108 -108 98 -24 C 84 -68 48 -84 -4 -84 C -48 -84 -78 -62 -98 -24 Z" fill="#171013"/>
+    <!-- Minimalist glasses -->
+    <g stroke="#22171b" stroke-width="4.5" fill="none">
+      <rect x="-66" y="-16" width="54" height="36" rx="14" fill="#ffffff" fill-opacity="0.08"/>
+      <rect x="12" y="-16" width="54" height="36" rx="14" fill="#ffffff" fill-opacity="0.08"/>
+      <path d="M -12 0 L 12 0"/>
+    </g>
+    <!-- Subtle facial features -->
+    <circle cx="-39" cy="2" r="4.5" fill="#1c1317"/>
+    <circle cx="39" cy="2" r="4.5" fill="#1c1317"/>
+    <path d="M -20 56 Q 0 70 20 56" fill="none" stroke="#9d6d63" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Subtle bottom caption strip -->
+  <rect x="52" y="886" width="212" height="44" rx="22" fill="#140e11" fill-opacity="0.88" stroke="#ffdfe3" stroke-opacity="0.16"/>
+  <circle cx="78" cy="908" r="5" fill="#df253a"/>
+  <text x="96" y="914" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0.02em">DCIT 26 Student</text>
+</svg>

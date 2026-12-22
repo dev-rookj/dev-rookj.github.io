@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portfolio — DCIT 26</title>
+  <meta name="description" content="Online academic portfolio showcasing student profile, quizzes, laboratory activities, and major examinations.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/portfolio.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="app-shell">
+    <!-- Top Bar (PC & TV) / Header Bar with Sidebar Trigger (Mobile & Tablet) -->
+    <header class="site-header">
+      <div class="header-bar">
+        <a class="brand-mark" href="#dashboard" data-nav-target="dashboard" aria-label="Go to Dashboard">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+          </span>
+          <span class="brand-title" id="brand-student-name">Student Portfolio</span>
+        </a>
+
+        <!-- Desktop & TV Top Navigation Bar (>= 1024px) -->
+        <nav class="topbar-nav" aria-label="Primary portfolio navigation">
+          <button type="button" class="nav-tab is-active" data-nav-target="dashboard" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="2"/>
+              <rect x="14" y="3" width="7" height="5" rx="2"/>
+              <rect x="14" y="12" width="7" height="9" rx="2"/>
+              <rect x="3" y="16" width="7" height="5" rx="2"/>
+            </svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button type="button" class="nav-tab" data-nav-target="quizzes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span>Quizzes</span>
+          </button>
+
+          <button type="button" class="nav-tab" data-nav-target="labs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3h6"/>
+              <path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/>
+              <path d="M8.5 14h7"/>
+            </svg>
+            <span>Laboratory Activities</span>
+          </button>
+
+          <button type="button" class="nav-tab" data-nav-target="projects">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span>Projects</span>
+          </button>
+
+          <button type="button" class="nav-tab" data-nav-target="exams">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+            <span>Major Examinations</span>
+          </button>
+        </nav>
+
+        <!-- Mobile & Tablet Collapsible Sidebar Toggle (< 1024px) -->
+        <button
+          type="button"
+          class="sidebar-toggle"
+          id="sidebar-toggle"
+          aria-controls="mobile-sidebar"
+          aria-expanded="false"
+          aria-label="Open navigation menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <span class="sidebar-toggle-label">Menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Sidebar Drawer (Mobile & Tablet < 1024px) -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+    <aside class="mobile-sidebar" id="mobile-sidebar" aria-label="Mobile navigation" aria-hidden="true">
+      <div class="sidebar-head">
+        <span class="brand-title" id="sidebar-student-name">Student Portfolio</span>
+        <button type="button" class="btn btn-secondary btn-icon" id="sidebar-close" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Sidebar portfolio navigation">
+        <button type="button" class="nav-tab is-active" data-nav-target="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="2"/>
+            <rect x="14" y="3" width="7" height="5" rx="2"/>
+            <rect x="14" y="12" width="7" height="9" rx="2"/>
+            <rect x="3" y="16" width="7" height="5" rx="2"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav-target="quizzes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Quizzes</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav-target="labs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3h6"/>
+            <path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/>
+            <path d="M8.5 14h7"/>
+          </svg>
+          <span>Laboratory Activities</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav-target="projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Projects</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav-target="exams">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+          <span>Major Examinations</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <p>DCIT 26 Online Coursework Portfolio</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Views -->
+    <main class="page-main" id="main-content" tabindex="-1">
+      <!-- VIEW 1: DASHBOARD (Landing Page) -->
+      <section class="view-section is-visible" id="view-dashboard" aria-labelledby="dashboard-student-name">
+        <article class="profile-stage">
+          <div class="profile-photo-frame" id="dashboard-photo-container">
+            <!-- Populated by portfolio.js -->
+          </div>
+
+          <div class="profile-content">
+            <h1 class="profile-name" id="dashboard-student-name">Loading profile...</h1>
+            <p class="profile-description" id="dashboard-student-description"></p>
+          </div>
+        </article>
+
+        <nav class="dashboard-directory" aria-label="Portfolio sections">
+          <button type="button" class="directory-link" data-nav-target="quizzes">
+            <span class="directory-link-info">
+              <span class="directory-link-title">Quizzes</span>
+              <span class="directory-link-meta tabular-nums" id="dir-quizzes-count">0 recorded</span>
+            </span>
+            <span class="directory-link-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="directory-link" data-nav-target="labs">
+            <span class="directory-link-info">
+              <span class="directory-link-title">Laboratory Activities</span>
+              <span class="directory-link-meta tabular-nums" id="dir-labs-count">0 submitted</span>
+            </span>
+            <span class="directory-link-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="directory-link" data-nav-target="projects">
+            <span class="directory-link-info">
+              <span class="directory-link-title">Projects</span>
+              <span class="directory-link-meta tabular-nums" id="dir-projects-count">0 published</span>
+            </span>
+            <span class="directory-link-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="directory-link" data-nav-target="exams">
+            <span class="directory-link-info">
+              <span class="directory-link-title">Major Examinations</span>
+              <span class="directory-link-meta tabular-nums" id="dir-exams-count">0 of 2 uploaded</span>
+            </span>
+            <span class="directory-link-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- VIEW 2: QUIZZES -->
+      <section class="view-section" id="view-quizzes" aria-labelledby="quizzes-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="quizzes-heading">Quizzes</h1>
+            <p class="section-subcopy">Completed written and practical quizzes. Select any cover image to inspect it up close.</p>
+          </div>
+          <span class="section-count-pill tabular-nums" id="quizzes-count-pill">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>0 quizzes</span>
+          </span>
+        </div>
+
+        <div class="work-grid" id="quizzes-grid"></div>
+      </section>
+
+      <!-- VIEW 3: LABORATORY ACTIVITIES -->
+      <section class="view-section" id="view-labs" aria-labelledby="labs-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="labs-heading">Laboratory Activities</h1>
+            <p class="section-subcopy">Hands-on builds and coding exercises submitted throughout the term. Select a cover to zoom.</p>
+          </div>
+          <span class="section-count-pill tabular-nums" id="labs-count-pill">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>0 activities</span>
+          </span>
+        </div>
+
+        <div class="work-grid" id="labs-grid"></div>
+      </section>
+
+      <!-- VIEW 4: PROJECTS -->
+      <section class="view-section" id="view-projects" aria-labelledby="projects-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="projects-heading">Projects</h1>
+            <p class="section-subcopy">Completed web builds and coursework projects. Select any cover image to zoom in or open attached project files.</p>
+          </div>
+          <span class="section-count-pill tabular-nums" id="projects-count-pill">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>0 projects</span>
+          </span>
+        </div>
+
+        <div class="work-grid" id="projects-grid"></div>
+      </section>
+
+      <!-- VIEW 5: MAJOR EXAMINATIONS (Two Fixed Frames: Midterms & Finals) -->
+      <section class="view-section" id="view-exams" aria-labelledby="exams-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="exams-heading">Major Examinations</h1>
+            <p class="section-subcopy">Dedicated records for Midterms and Finals. Select an uploaded examination cover to zoom in.</p>
+          </div>
+          <span class="section-count-pill tabular-nums" id="exams-count-pill">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>0 of 2 uploaded</span>
+          </span>
+        </div>
+
+        <div class="exams-grid" id="exams-grid">
+          <!-- Fixed frames for Midterms and Finals rendered by portfolio.js -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span id="footer-student-credit">Student Portfolio</span>
+        <span>DCIT 26 Academic Record</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Lightbox Image Zoom Modal -->
+  <div
+    class="lightbox-backdrop"
+    id="lightbox-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+    aria-hidden="true"
+  >
+    <div class="lightbox-dialog">
+      <div class="lightbox-toolbar">
+        <div class="lightbox-meta">
+          <h2 class="lightbox-title" id="lightbox-title">Image preview</h2>
+          <p class="lightbox-date tabular-nums" id="lightbox-date"></p>
+        </div>
+
+        <div class="lightbox-actions">
+          <button type="button" class="btn btn-secondary" id="lightbox-zoom-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              <line x1="11" y1="8" x2="11" y2="14"/>
+              <line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+            <span>Zoom</span>
+          </button>
+
+          <button type="button" class="btn btn-primary btn-icon" id="lightbox-close-btn" aria-label="Close image zoom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/portfolio.js"></script>
+</body>
+</html>

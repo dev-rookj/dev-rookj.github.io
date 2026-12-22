@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Student Panel — Portfolio Administration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/portfolio.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+
+  <!-- ==================== PASSWORD LOGIN GATE ==================== -->
+  <section class="auth-screen" id="auth-screen" aria-labelledby="auth-heading">
+    <div class="auth-card">
+      <div class="auth-head">
+        <span class="auth-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="3"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+        <h1 class="auth-title" id="auth-heading">Student Panel</h1>
+        <p class="auth-copy">Enter your student password to manage profile details, quizzes, laboratory activities, and major examinations.</p>
+      </div>
+
+      <form class="form-stack" id="login-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="login-password">Password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="login-password"
+              class="input-control"
+              autocomplete="current-password"
+              placeholder="Enter panel password"
+              required
+            >
+            <button type="button" class="password-toggle" data-toggle-pw="login-password" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-error" id="login-error" role="alert"></div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Student Panel</button>
+      </form>
+
+      <a class="auth-footer-link" href="index.html">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        <span>Return to Public Portfolio</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== AUTHENTICATED ADMIN WORKSPACE ==================== -->
+  <div class="app-shell admin-shell" id="admin-shell" hidden>
+    <header class="site-header">
+      <div class="header-bar">
+        <a class="brand-mark" href="#profile" data-admin-tab="profile">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </span>
+          <span class="brand-title">Student Panel</span>
+        </a>
+
+        <!-- Desktop & TV Top Navigation Bar (>= 1024px) -->
+        <nav class="topbar-nav" aria-label="Student panel sections">
+          <button type="button" class="nav-tab is-active" data-admin-tab="profile" aria-current="page"><span>Profile</span></button>
+          <button type="button" class="nav-tab" data-admin-tab="quizzes"><span>Quizzes</span></button>
+          <button type="button" class="nav-tab" data-admin-tab="labs"><span>Labs</span></button>
+          <button type="button" class="nav-tab" data-admin-tab="projects"><span>Projects</span></button>
+          <button type="button" class="nav-tab" data-admin-tab="exams"><span>Major Exams</span></button>
+          <button type="button" class="nav-tab" data-admin-tab="security"><span>Password</span></button>
+        </nav>
+
+        <div class="admin-header-actions">
+          <a class="btn btn-secondary" href="index.html" title="Open public portfolio">
+            <span>View Site</span>
+          </a>
+          <button type="button" class="btn btn-danger" id="logout-btn">Log Out</button>
+          <button
+            type="button"
+            class="sidebar-toggle"
+            id="admin-sidebar-toggle"
+            aria-controls="admin-mobile-sidebar"
+            aria-expanded="false"
+            aria-label="Open panel menu"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Collapsible Sidebar Drawer (Mobile & Tablet < 1024px) -->
+    <div class="sidebar-backdrop" id="admin-sidebar-backdrop" aria-hidden="true"></div>
+    <aside class="mobile-sidebar" id="admin-mobile-sidebar" aria-label="Mobile admin navigation" aria-hidden="true">
+      <div class="sidebar-head">
+        <span class="brand-title">Student Panel</span>
+        <button type="button" class="btn btn-secondary btn-icon" id="admin-sidebar-close" aria-label="Close panel menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Sidebar panel sections">
+        <button type="button" class="nav-tab is-active" data-admin-tab="profile" aria-current="page"><span>Profile</span></button>
+        <button type="button" class="nav-tab" data-admin-tab="quizzes"><span>Quizzes</span></button>
+        <button type="button" class="nav-tab" data-admin-tab="labs"><span>Laboratory Activities</span></button>
+        <button type="button" class="nav-tab" data-admin-tab="projects"><span>Projects</span></button>
+        <button type="button" class="nav-tab" data-admin-tab="exams"><span>Major Exams</span></button>
+        <button type="button" class="nav-tab" data-admin-tab="security"><span>Password &amp; Backup</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <p>Changes save directly to your browser storage.</p>
+      </div>
+    </aside>
+
+    <main class="page-main" id="admin-main" tabindex="-1">
+      <!-- TAB 1: PROFILE -->
+      <section class="view-section is-visible" id="admin-view-profile" aria-labelledby="admin-profile-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="admin-profile-heading">Modify Student Profile</h1>
+            <p class="section-subcopy">Update the profile photo, display name, and brief description shown on the Dashboard landing page.</p>
+          </div>
+        </div>
+
+        <form class="admin-panel-card form-stack" id="profile-form" novalidate>
+          <div class="field">
+            <label class="field-label">Profile Photo</label>
+            <div class="image-upload-group">
+              <div class="upload-preview-box is-portrait" id="profile-photo-preview">
+                <span>No photo</span>
+              </div>
+
+              <div class="upload-controls">
+                <label class="file-drop-label">
+                  <input type="file" id="profile-photo-file" accept="image/*">
+                  <span>Upload Photo File</span>
+                </label>
+
+                <input
+                  type="text"
+                  id="profile-photo-url"
+                  class="input-control"
+                  placeholder="e.g. uploads/profile/avatar.jpg or image URL"
+                  aria-label="Profile photo URL"
+                >
+
+                <div class="upload-btn-row">
+                  <button type="button" class="btn btn-secondary" id="profile-photo-clear">Remove Photo</button>
+                </div>
+                <span class="field-hint">Allocated folder: <code>uploads/profile/</code>. Direct file uploads save locally in your browser; drop files in <code>uploads/profile/</code> for GitHub Pages.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="profile-name">Student Name</label>
+            <input type="text" id="profile-name" class="input-control" required maxlength="100" placeholder="e.g. Miguel Santos">
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="profile-description">Brief Description</label>
+            <textarea id="profile-description" class="textarea-control" maxlength="600" placeholder="Write a short introduction about yourself and your coursework."></textarea>
+          </div>
+
+          <div class="form-error" id="profile-error" role="alert"></div>
+
+          <div>
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: QUIZZES CRUD -->
+      <section class="view-section" id="admin-view-quizzes" aria-labelledby="admin-quizzes-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="admin-quizzes-heading">Manage Quizzes</h1>
+            <p class="section-subcopy">Create new quiz records, update existing entries, or remove items from the Quizzes grid.</p>
+          </div>
+          <span class="section-count-pill tabular-nums" id="admin-quizzes-count">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>0 quizzes</span>
+          </span>
+        </div>
+
+        <div class="admin-split">
+          <form class="admin-panel-card form-stack" id="quiz-form" novalidate>
+            <div class="admin-card-head">
+              <h2 class="admin-card-title" id="quiz-form-title">Add New Quiz</h2>
+              <button type="button" class="btn btn-ghost" id="quiz-cancel-edit" hidden>Cancel Edit</button>
+            </div>
+
+            <input type="hidden" id="quiz-id">
+
+            <div class="field">
+              <label class="field-label" for="quiz-title">Quiz Title</label>
+              <input type="text" id="quiz-title" class="input-control" required maxlength="140" placeholder="e.g. Quiz 4: Web Accessibility">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="quiz-date">Date Taken</label>
+              <input type="date" id="quiz-date" class="input-control" required>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Cover Image</label>
+              <div class="upload-preview-box" id="quiz-image-preview">
+                <span>No cover selected</span>
+              </div>
+              <label class="file-drop-label" style="margin-top:8px;">
+                <input type="file" id="quiz-image-file" accept="image/*">
+                <span>Upload Cover Image</span>
+              </label>
+              <input type="text" id="quiz-image-url" class="input-control" placeholder="e.g. uploads/quizzes/quiz-01.png or image URL" aria-label="Quiz cover image URL">
+              <span class="field-hint">Allocated folder: <code>uploads/quizzes/</code></span>
+            </div>
+
+            <div class="form-error" id="quiz-error" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary" id="quiz-submit-btn">Create Quiz</button>
+          </form>
+
+          <div class="admin-panel-card">
+            <div class="admin-card-head">
+              <h2 class="admin-card-title">Existing Quizzes</h2>
+            </div>
+            <div class="admin-items-grid" id="admin-quizzes-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LABORATORY ACTIVITIES CRUD -->
+      <section class="view-section" id="admin-view-labs" aria-labelledby="admin-labs-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="admin-labs-heading">Manage Laboratory Activities</h1>
+            <p class="section-subcopy">Create, edit, or delete laboratory activity entries displayed on the portfolio.</p>
+          </div>
+          <span class="section-count-pill tabular-nums" id="admin-labs-count">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>0 activities</span>
+          </span>
+        </div>
+
+        <div class="admin-split">
+          <form class="admin-panel-card form-stack" id="lab-form" novalidate>
+            <div class="admin-card-head">
+              <h2 class="admin-card-title" id="lab-form-title">Add Laboratory Activity</h2>
+              <button type="button" class="btn btn-ghost" id="lab-cancel-edit" hidden>Cancel Edit</button>
+            </div>
+
+            <input type="hidden" id="lab-id">
+
+            <div class="field">
+              <label class="field-label" for="lab-title">Activity Title</label>
+              <input type="text" id="lab-title" class="input-control" required maxlength="140" placeholder="e.g. Lab 4: Responsive Navigation">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="lab-date">Date of Submission</label>
+              <input type="date" id="lab-date" class="input-control" required>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Cover Image</label>
+              <div class="upload-preview-box" id="lab-image-preview">
+                <span>No cover selected</span>
+              </div>
+              <label class="file-drop-label" style="margin-top:8px;">
+                <input type="file" id="lab-image-file" accept="image/*">
+                <span>Upload Cover Image</span>
+              </label>
+              <input type="text" id="lab-image-url" class="input-control" placeholder="e.g. uploads/labs/lab-01.png or image URL" aria-label="Laboratory activity cover image URL">
+              <span class="field-hint">Allocated folder: <code>uploads/labs/</code></span>
+            </div>
+
+            <div class="form-error" id="lab-error" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary" id="lab-submit-btn">Create Activity</button>
+          </form>
+
+          <div class="admin-panel-card">
+            <div class="admin-card-head">
+              <h2 class="admin-card-title">Existing Laboratory Activities</h2>
+            </div>
+            <div class="admin-items-grid" id="admin-labs-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROJECTS CRUD -->
+      <section class="view-section" id="admin-view-projects" aria-labelledby="admin-projects-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="admin-projects-heading">Manage Projects</h1>
+            <p class="section-subcopy">Create, edit, or delete coursework projects, attach cover previews, and link uploaded deliverables from <code>uploads/projects/</code>.</p>
+          </div>
+          <span class="section-count-pill tabular-nums" id="admin-projects-count">
+            <span class="section-count-dot" aria-hidden="true"></span>
+            <span>0 projects</span>
+          </span>
+        </div>
+
+        <div class="admin-split">
+          <form class="admin-panel-card form-stack" id="project-form" novalidate>
+            <div class="admin-card-head">
+              <h2 class="admin-card-title" id="project-form-title">Add New Project</h2>
+              <button type="button" class="btn btn-ghost" id="project-cancel-edit" hidden>Cancel Edit</button>
+            </div>
+
+            <input type="hidden" id="project-id">
+
+            <div class="field">
+              <label class="field-label" for="project-title">Project Title</label>
+              <input type="text" id="project-title" class="input-control" required maxlength="140" placeholder="e.g. Personal Finance Dashboard">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="project-description">Brief Summary (Optional)</label>
+              <textarea id="project-description" class="textarea-control" style="min-height:92px;" maxlength="320" placeholder="Short description of what this project builds or solves."></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="project-date">Date Completed</label>
+              <input type="date" id="project-date" class="input-control" required>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Cover Image</label>
+              <div class="upload-preview-box" id="project-image-preview">
+                <span>No cover selected</span>
+              </div>
+              <label class="file-drop-label" style="margin-top:8px;">
+                <input type="file" id="project-image-file" accept="image/*">
+                <span>Upload Cover Image</span>
+              </label>
+              <input type="text" id="project-image-url" class="input-control" placeholder="e.g. uploads/projects/project-cover.png or image URL" aria-label="Project cover image URL">
+              <span class="field-hint">Allocated folder: <code>uploads/projects/</code></span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="project-file-url">Project File or Link (Optional)</label>
+              <input type="text" id="project-file-url" class="input-control" placeholder="e.g. uploads/projects/report.pdf or https://...">
+              <span class="field-hint">Link an uploaded file in <code>uploads/projects/</code> or a live demo/repository URL.</span>
+            </div>
+
+            <div class="form-error" id="project-error" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary" id="project-submit-btn">Create Project</button>
+          </form>
+
+          <div class="admin-panel-card">
+            <div class="admin-card-head">
+              <h2 class="admin-card-title">Existing Projects</h2>
+            </div>
+            <div class="admin-items-grid" id="admin-projects-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MAJOR EXAMINATIONS (Fixed Midterms & Finals) -->
+      <section class="view-section" id="admin-view-exams" aria-labelledby="admin-exams-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="admin-exams-heading">Manage Major Examinations</h1>
+            <p class="section-subcopy">Edit or remove the two fixed examination frames (Midterms and Finals). Removing an entry restores its placeholder.</p>
+          </div>
+        </div>
+
+        <div class="admin-exams-grid">
+          <!-- Midterms Fixed Editor -->
+          <form class="admin-panel-card form-stack" id="exam-midterms-form" data-exam-slot="midterms" novalidate>
+            <div class="admin-card-head">
+              <h2 class="admin-card-title">Midterms</h2>
+              <span class="exam-status-pill is-placeholder" id="exam-midterms-status">Placeholder</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Cover Image</label>
+              <div class="upload-preview-box" id="exam-midterms-preview">
+                <span>No cover uploaded</span>
+              </div>
+              <label class="file-drop-label" style="margin-top:8px;">
+                <input type="file" id="exam-midterms-file" accept="image/*">
+                <span>Upload Midterms Cover</span>
+              </label>
+              <input type="text" id="exam-midterms-url" class="input-control" placeholder="e.g. uploads/exams/midterms.png or image URL" aria-label="Midterms cover image URL">
+              <span class="field-hint">Allocated folder: <code>uploads/exams/</code></span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="exam-midterms-date">Date Taken</label>
+              <input type="date" id="exam-midterms-date" class="input-control" required>
+            </div>
+
+            <div class="form-error" id="exam-midterms-error" role="alert"></div>
+
+            <div class="upload-btn-row">
+              <button type="submit" class="btn btn-primary">Save Midterms</button>
+              <button type="button" class="btn btn-danger" id="exam-midterms-remove">Remove Midterms</button>
+            </div>
+          </form>
+
+          <!-- Finals Fixed Editor -->
+          <form class="admin-panel-card form-stack" id="exam-finals-form" data-exam-slot="finals" novalidate>
+            <div class="admin-card-head">
+              <h2 class="admin-card-title">Finals</h2>
+              <span class="exam-status-pill is-placeholder" id="exam-finals-status">Placeholder</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Cover Image</label>
+              <div class="upload-preview-box" id="exam-finals-preview">
+                <span>No cover uploaded</span>
+              </div>
+              <label class="file-drop-label" style="margin-top:8px;">
+                <input type="file" id="exam-finals-file" accept="image/*">
+                <span>Upload Finals Cover</span>
+              </label>
+              <input type="text" id="exam-finals-url" class="input-control" placeholder="e.g. uploads/exams/finals.png or image URL" aria-label="Finals cover image URL">
+              <span class="field-hint">Allocated folder: <code>uploads/exams/</code></span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="exam-finals-date">Date Taken</label>
+              <input type="date" id="exam-finals-date" class="input-control" required>
+            </div>
+
+            <div class="form-error" id="exam-finals-error" role="alert"></div>
+
+            <div class="upload-btn-row">
+              <button type="submit" class="btn btn-primary">Save Finals</button>
+              <button type="button" class="btn btn-danger" id="exam-finals-remove">Remove Finals</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: PASSWORD & BACKUP -->
+      <section class="view-section" id="admin-view-security" aria-labelledby="admin-security-heading">
+        <div class="section-header">
+          <div>
+            <h1 class="section-heading" id="admin-security-heading">Password &amp; Portfolio Backup</h1>
+            <p class="section-subcopy">Change your Student Panel password or export a backup file to transfer your portfolio data between browsers.</p>
+          </div>
+        </div>
+
+        <div class="admin-exams-grid">
+          <form class="admin-panel-card form-stack" id="password-form" novalidate>
+            <h2 class="admin-card-title">Change Password</h2>
+
+            <div class="field">
+              <label class="field-label" for="pw-current">Current Password</label>
+              <div class="password-wrap">
+                <input type="password" id="pw-current" class="input-control" autocomplete="current-password" required>
+                <button type="button" class="password-toggle" data-toggle-pw="pw-current" aria-label="Show current password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="pw-new">New Password</label>
+              <div class="password-wrap">
+                <input type="password" id="pw-new" class="input-control" autocomplete="new-password" minlength="6" required>
+                <button type="button" class="password-toggle" data-toggle-pw="pw-new" aria-label="Show new password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+              <span class="field-hint">Use at least 6 characters.</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="pw-confirm">Confirm New Password</label>
+              <div class="password-wrap">
+                <input type="password" id="pw-confirm" class="input-control" autocomplete="new-password" minlength="6" required>
+                <button type="button" class="password-toggle" data-toggle-pw="pw-confirm" aria-label="Show confirm password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-error" id="password-error" role="alert"></div>
+
+            <div>
+              <button type="submit" class="btn btn-primary">Update Password</button>
+            </div>
+          </form>
+
+          <div class="admin-panel-card form-stack">
+            <h2 class="admin-card-title">Local Data Backup</h2>
+            <p class="section-subcopy">Because this portfolio runs purely on HTML, CSS, and JavaScript without a server, you can export your records as a JSON file to keep a copy or restore on another device.</p>
+
+            <div class="utility-row">
+              <button type="button" class="btn btn-secondary" id="export-backup-btn">Export Backup (.json)</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                <input type="file" id="import-backup-file" accept="application/json,.json" hidden>
+                <span>Import Backup</span>
+              </label>
+              <button type="button" class="btn btn-danger" id="reset-defaults-btn">Reset Sample Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="confirm-backdrop" id="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-hidden="true">
+    <div class="confirm-box">
+      <h2 id="confirm-title" style="font-size:var(--text-xl);">Confirm action</h2>
+      <p id="confirm-message" style="color:var(--text-secondary);"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

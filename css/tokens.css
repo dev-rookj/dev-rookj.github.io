@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Design Tokens — Obsidian & Crimson Dark Editorial Portfolio
+   Concentric border-radius architecture, WCAG AA+ dark contrast tokens,
+   fluid responsive scaling from 320px mobile up to 4K TV viewports.
+   ========================================================================== */
+
+:root {
+  /* Palette — Deep obsidian surfaces tinted subtly toward crimson */
+  --bg-canvas: #080607;
+  --bg-surface-1: #120d10;
+  --bg-surface-2: #1b1317;
+  --bg-surface-3: #251a1f;
+  --bg-surface-hover: #2e2026;
+  --bg-overlay: rgba(6, 4, 5, 0.84);
+  --bg-scrim: rgba(6, 4, 5, 0.72);
+
+  /* Brand Crimson — High-contrast calibrated roles */
+  --accent-crimson: #c91d30;          /* >= 5.7:1 against #FFFFFF text */
+  --accent-crimson-hover: #df253a;    /* Hover lift state */
+  --accent-crimson-active: #a81626;   /* Pressed state */
+  --accent-crimson-text: #ff5c6c;     /* >= 5.6:1 against #120d10 surface */
+  --accent-crimson-soft: rgba(201, 29, 48, 0.14);
+  --accent-crimson-softer: rgba(201, 29, 48, 0.08);
+  --accent-crimson-border: rgba(235, 58, 78, 0.42);
+
+  /* Status Semantics */
+  --status-success: #2ea86b;
+  --status-success-bg: rgba(46, 168, 107, 0.14);
+  --status-danger: #e53948;
+  --status-danger-bg: rgba(229, 57, 72, 0.15);
+  --status-warning: #e09f3e;
+  --status-warning-bg: rgba(224, 159, 62, 0.14);
+
+  /* Foreground Text — Warm rose-tinted ivory, never flat gray */
+  --text-primary: #f7f1f2;            /* > 16:1 on canvas */
+  --text-secondary: #cbb9bd;          /* > 9:1 on surface-1 */
+  --text-muted: #9c868b;              /* > 5.0:1 on surface-1 */
+  --text-on-accent: #ffffff;
+
+  /* Borders & Dividers */
+  --border-subtle: rgba(255, 224, 229, 0.09);
+  --border-default: rgba(255, 224, 229, 0.15);
+  --border-strong: rgba(255, 224, 229, 0.25);
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Fluid Type Scale */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.85rem);
+  --text-sm: clamp(0.875rem, 0.84rem + 0.16vw, 0.96rem);
+  --text-base: clamp(0.97rem, 0.94rem + 0.18vw, 1.08rem);
+  --text-lg: clamp(1.12rem, 1.05rem + 0.3vw, 1.28rem);
+  --text-xl: clamp(1.35rem, 1.22rem + 0.55vw, 1.68rem);
+  --text-2xl: clamp(1.75rem, 1.45rem + 1.2vw, 2.55rem);
+  --text-display: clamp(2.15rem, 1.65rem + 2.2vw, 3.85rem);
+
+  /* Maximized Concentric Border Radius System */
+  --radius-pill: 9999px;
+  --radius-hero: 38px;
+  --radius-panel: 32px;
+  --radius-card: 28px;
+  --radius-media: 20px;
+  --radius-control: 20px;
+  --radius-input: 16px;
+  --radius-sm: 12px;
+
+  /* Spacing Rhythm (4/8px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Depth & Shadows — Neutral obsidian elevation shadows */
+  --shadow-sm: 0 6px 18px -6px rgba(0, 0, 0, 0.58);
+  --shadow-md: 0 14px 36px -12px rgba(0, 0, 0, 0.74);
+  --shadow-lg: 0 26px 56px -16px rgba(0, 0, 0, 0.86);
+  --shadow-crimson: 0 12px 26px -8px rgba(0, 0, 0, 0.78);
+
+  /* Motion Grammar — Exponential ease-out */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-med: 260ms;
+  --dur-slow: 420ms;
+
+  /* Layout Bounds */
+  --container-max: 1360px;
+  --topbar-height: 76px;
+  --sidebar-width: 300px;
+}
+
+/* Large Desktop / 2K Scaling */
+@media (min-width: 1920px) {
+  :root {
+    --container-max: 1680px;
+    --topbar-height: 84px;
+    --radius-hero: 44px;
+    --radius-card: 32px;
+    --radius-media: 24px;
+  }
+}
+
+/* 4K TV / Living-Room Distance Scaling */
+@media (min-width: 2400px) {
+  html {
+    font-size: 125%;
+  }
+
+  :root {
+    --container-max: 2120px;
+    --topbar-height: 98px;
+  }
+}
+
+/* Compact Mobile Radii Tuning */
+@media (max-width: 639px) {
+  :root {
+    --radius-hero: 28px;
+    --radius-panel: 24px;
+    --radius-card: 24px;
+    --radius-media: 16px;
+    --topbar-height: 68px;
+  }
+}

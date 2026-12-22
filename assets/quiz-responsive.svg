@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Quiz 3 Responsive Grid and Breakpoints cover sheet">
+  <defs>
+    <linearGradient id="q3Bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a1115"/>
+      <stop offset="100%" stop-color="#0a0709"/>
+    </linearGradient>
+    <radialGradient id="q3Glow" cx="50%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#c91d30" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0a0709" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#q3Bg)"/>
+  <rect width="1200" height="750" fill="url(#q3Glow)"/>
+
+  <rect x="86" y="74" width="1028" height="602" rx="34" fill="#140e11" stroke="#ffe0e5" stroke-opacity="0.16" stroke-width="2"/>
+  <rect x="132" y="122" width="176" height="42" rx="21" fill="#c91d30"/>
+  <text x="220" y="149" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="18" font-weight="700">QUIZ RECORD</text>
+  <text x="1068" y="150" text-anchor="end" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="20" font-weight="600">DCIT 26 • Layout Systems</text>
+
+  <text x="132" y="242" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="48" font-weight="800">Responsive Grid &amp; Media Queries</text>
+  <text x="132" y="294" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="24">Adaptive mobile, tablet, desktop, and large-screen breakpoints</text>
+
+  <!-- Three Viewport Frames -->
+  <g transform="translate(132, 356)">
+    <!-- Phone -->
+    <rect x="0" y="42" width="136" height="214" rx="26" fill="#1e1419" stroke="#ff5c6c" stroke-opacity="0.5" stroke-width="2"/>
+    <rect x="18" y="68" width="100" height="28" rx="14" fill="#c91d30"/>
+    <rect x="18" y="112" width="100" height="54" rx="14" fill="#2c1e24"/>
+    <rect x="18" y="178" width="100" height="54" rx="14" fill="#2c1e24"/>
+    <!-- Tablet -->
+    <rect x="176" y="22" width="270" height="234" rx="28" fill="#1e1419" stroke="#ffe0e5" stroke-opacity="0.22" stroke-width="2"/>
+    <rect x="196" y="46" width="230" height="30" rx="15" fill="#2c1e24"/>
+    <rect x="196" y="92" width="108" height="140" rx="18" fill="#2c1e24"/>
+    <rect x="318" y="92" width="108" height="140" rx="18" fill="#c91d30" opacity="0.32"/>
+    <!-- Desktop / TV -->
+    <rect x="486" y="0" width="450" height="256" rx="30" fill="#1e1419" stroke="#ffe0e5" stroke-opacity="0.22" stroke-width="2"/>
+    <rect x="510" y="24" width="402" height="34" rx="17" fill="#c91d30" opacity="0.88"/>
+    <rect x="510" y="78" width="122" height="150" rx="18" fill="#2c1e24"/>
+    <rect x="650" y="78" width="122" height="150" rx="18" fill="#2c1e24"/>
+    <rect x="790" y="78" width="122" height="150" rx="18" fill="#2c1e24"/>
+  </g>
+</svg>

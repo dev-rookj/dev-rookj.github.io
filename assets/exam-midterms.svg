@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Midterm Major Examination cover sheet">
+  <defs>
+    <linearGradient id="exBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#211016"/>
+      <stop offset="55%" stop-color="#130b0f"/>
+      <stop offset="100%" stop-color="#080607"/>
+    </linearGradient>
+    <radialGradient id="exGlow" cx="50%" cy="0%" r="72%">
+      <stop offset="0%" stop-color="#df253a" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#080607" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="exLines" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 0 32 L 32 0" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="750" fill="url(#exBg)"/>
+  <rect width="1200" height="750" fill="url(#exLines)"/>
+  <rect width="1200" height="750" fill="url(#exGlow)"/>
+
+  <rect x="80" y="68" width="1040" height="614" rx="38" fill="#140d10" stroke="#df253a" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="128" y="118" width="242" height="44" rx="22" fill="#c91d30"/>
+  <text x="249" y="146" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="18" font-weight="700">MAJOR EXAMINATION</text>
+  <text x="1072" y="147" text-anchor="end" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="20" font-weight="600">DCIT 26 • Term Assessment</text>
+
+  <text x="128" y="252" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="60" font-weight="800">Midterm Examination</text>
+  <text x="128" y="308" fill="#cbb9bd" font-family="system-ui, sans-serif" font-size="24">Comprehensive practical and written evaluation covering front-end architecture</text>
+
+  <!-- Exam Summary Sheet Visual -->
+  <g transform="translate(128, 368)">
+    <rect width="944" height="252" rx="28" fill="#1d1318" stroke="#ffe0e5" stroke-opacity="0.14"/>
+    <g transform="translate(36, 40)">
+      <text x="0" y="26" fill="#ff5c6c" font-family="system-ui, sans-serif" font-size="18" font-weight="700">PART I — WRITTEN CONCEPTS</text>
+      <rect x="0" y="44" width="420" height="14" rx="7" fill="#2f2026"/>
+      <rect x="0" y="44" width="386" height="14" rx="7" fill="#df253a"/>
+
+      <text x="0" y="106" fill="#ff5c6c" font-family="system-ui, sans-serif" font-size="18" font-weight="700">PART II — PRACTICAL BUILD</text>
+      <rect x="0" y="124" width="420" height="14" rx="7" fill="#2f2026"/>
+      <rect x="0" y="124" width="400" height="14" rx="7" fill="#df253a"/>
+
+      <text x="0" y="176" fill="#9c868b" font-family="system-ui, sans-serif" font-size="17">Replace with your official scanned exam sheet in Student Panel</text>
+    </g>
+
+    <g transform="translate(560, 42)">
+      <rect width="344" height="168" rx="24" fill="#130d10" stroke="#ffe0e5" stroke-opacity="0.12"/>
+      <text x="172" y="76" text-anchor="middle" fill="#f7f1f2" font-family="system-ui, sans-serif" font-size="44" font-weight="800">MIDTERMS</text>
+      <rect x="86" y="102" width="172" height="36" rx="18" fill="#c91d30" opacity="0.22"/>
+      <text x="172" y="126" text-anchor="middle" fill="#ff5c6c" font-family="system-ui, sans-serif" font-size="16" font-weight="700">VERIFIED ENTRY</text>
+    </g>
+  </g>
+</svg>

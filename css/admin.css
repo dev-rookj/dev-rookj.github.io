@@ -1,0 +1,534 @@
+/* ==========================================================================
+   Student Panel (admin_panel.html) — Login Gate, CRUD Workspace,
+   Upload Dropzones, Confirm Dialog, and Toast Notifications
+   ========================================================================== */
+
+/* ---------- Login Gate ---------- */
+.auth-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(18px, 4vw, 40px);
+}
+
+.auth-card {
+  width: min(460px, 100%);
+  padding: clamp(28px, 4vw, 42px);
+  border-radius: var(--radius-hero);
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.auth-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.auth-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-crimson);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-crimson);
+}
+
+.auth-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.auth-title {
+  font-size: var(--text-2xl);
+}
+
+.auth-copy {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.auth-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  transition: color var(--dur-fast) var(--ease-out-expo);
+}
+
+.auth-footer-link:hover {
+  color: var(--text-primary);
+}
+
+/* ---------- Form Controls ---------- */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 680px) {
+  .form-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.field-hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.field-hint code,
+.section-subcopy code {
+  padding: 0.12rem 0.42rem;
+  border-radius: 6px;
+  background: var(--bg-surface-3);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.9em;
+}
+
+.input-control,
+.textarea-control {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.78rem 1.05rem;
+  border-radius: var(--radius-input);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  transition:
+    border-color var(--dur-fast) var(--ease-out-expo),
+    background-color var(--dur-fast) var(--ease-out-expo),
+    box-shadow var(--dur-fast) var(--ease-out-expo);
+}
+
+.input-control::placeholder,
+.textarea-control::placeholder {
+  color: var(--text-muted);
+}
+
+.input-control:hover,
+.textarea-control:hover {
+  border-color: var(--border-strong);
+}
+
+.input-control:focus,
+.textarea-control:focus {
+  outline: 2px solid var(--accent-crimson-text);
+  outline-offset: 2px;
+  background: var(--bg-surface-3);
+  border-color: var(--accent-crimson-text);
+}
+
+.textarea-control {
+  min-height: 128px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap .input-control {
+  padding-right: 52px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 6px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.password-toggle:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.password-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.form-error {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-input);
+  background: var(--status-danger-bg);
+  border: 1px solid rgba(229, 57, 72, 0.35);
+  color: #ff8c96;
+  font-size: var(--text-sm);
+  display: none;
+}
+
+.form-error.is-visible {
+  display: block;
+}
+
+/* ---------- Image Uploader Box ---------- */
+.image-upload-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 680px) {
+  .image-upload-group {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+.upload-preview-box {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+  padding: 8px;
+}
+
+.upload-preview-box.is-portrait {
+  aspect-ratio: 4 / 5;
+  max-width: 200px;
+}
+
+.upload-preview-box img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.file-drop-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0.65rem 1.15rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-2);
+  border: 1.5px dashed var(--border-strong);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-med) var(--ease-out-expo),
+    background-color var(--dur-med) var(--ease-out-expo),
+    transform var(--dur-med) var(--ease-out-expo);
+}
+
+.file-drop-label:hover {
+  border-color: var(--accent-crimson-text);
+  background: var(--bg-surface-hover);
+  transform: translateY(-1px);
+}
+
+.file-drop-label input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.upload-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Admin Panels & Cards ---------- */
+.admin-shell[hidden],
+.auth-screen[hidden] {
+  display: none !important;
+}
+
+.admin-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-panel-card {
+  padding: clamp(20px, 3vw, 34px);
+  border-radius: var(--radius-panel);
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-md);
+}
+
+.admin-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1080px) {
+  .admin-split {
+    grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+  }
+}
+
+.admin-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.admin-card-title {
+  font-size: var(--text-xl);
+}
+
+/* Admin CRUD Item List */
+.admin-items-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .admin-items-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1680px) {
+  .admin-items-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.admin-item-card {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  transition:
+    transform var(--dur-med) var(--ease-out-expo),
+    border-color var(--dur-med) var(--ease-out-expo),
+    box-shadow var(--dur-med) var(--ease-out-expo);
+}
+
+.admin-item-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-crimson-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-item-card.is-editing {
+  border-color: var(--accent-crimson-text);
+  border-width: 2px;
+  box-shadow: var(--shadow-md);
+}
+
+.admin-item-thumb {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  background: var(--bg-surface-3);
+}
+
+.admin-item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-item-body {
+  padding: 14px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.admin-item-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.admin-item-date {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.admin-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 8px 6px;
+}
+
+.admin-item-actions .btn {
+  flex: 1;
+  min-height: 40px;
+  padding: 0.5rem 0.9rem;
+}
+
+/* Admin Major Exams Two-Column Editor */
+.admin-exams-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+@media (min-width: 920px) {
+  .admin-exams-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Backup / Data Utility Strip */
+.utility-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--space-4);
+}
+
+/* ---------- Confirm Dialog Modal ---------- */
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--bg-overlay);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-fast) var(--ease-out-expo), visibility var(--dur-fast);
+}
+
+.confirm-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.confirm-box {
+  width: min(440px, 100%);
+  padding: 28px;
+  border-radius: var(--radius-panel);
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  transform: scale(0.95);
+  transition: transform var(--dur-med) var(--ease-out-expo);
+}
+
+.confirm-backdrop.is-open .confirm-box {
+  transform: scale(1);
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ---------- Toast Notification ---------- */
+.toast-region {
+  position: fixed;
+  right: clamp(14px, 3vw, 28px);
+  bottom: clamp(14px, 3vw, 28px);
+  z-index: 1800;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn var(--dur-med) var(--ease-out-expo) both;
+}
+
+.toast.is-success {
+  border-color: rgba(46, 168, 107, 0.5);
+}
+
+.toast.is-error {
+  border-color: var(--accent-crimson-border);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
