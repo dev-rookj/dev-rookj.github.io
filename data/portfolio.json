@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "publishedAt": "2026-12-22T16:10:00.000Z",
+  "publishedAt": "2026-12-22T16:12:08.327Z",
   "passwordHash": "4f87674c124e626d51eb6a5342debbbdfd0867ada8735d319f89e17d32cb3a4c",
   "profile": {
     "name": "Tan, Jefferson Michael R.",
@@ -54,28 +54,7 @@
       "coverImage": "assets/activity-ui-critique.svg"
     }
   ],
-  "projects": [
-    {
-      "id": "proj-01",
-      "title": "Coursework Portfolio Web App",
-      "screenshots": [
-        "assets/project-portfolio-site.svg"
-      ],
-      "description": "Responsive HTML, CSS, and JavaScript student portfolio featuring a 3D-flat terminal UI, click-to-zoom previews, and a password-protected Student Panel with direct GitHub Pages publishing.",
-      "repoUrl": "https://github.com/dev-rookj/dev-rookj.github.io",
-      "documents": []
-    },
-    {
-      "id": "proj-02",
-      "title": "Study Schedule & Task Board",
-      "screenshots": [
-        "assets/project-task-tracker.svg"
-      ],
-      "description": "Offline-first student Kanban tracker built to organize coursework activities, quiz reviews, and exam milestones.",
-      "repoUrl": "",
-      "documents": []
-    }
-  ],
+  "projects": [],
   "exams": {
     "midterms": {
       "image": "assets/exam-midterms.svg",
